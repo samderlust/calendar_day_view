@@ -9,7 +9,28 @@
 
 A powerful and customizable Flutter library for displaying calendar events in day view format. Perfect for applications requiring detailed daily event visualization.
 
-## 🚨 Breaking Changes in v6.0.0
+## 🚨 Breaking Changes in v7.0.0
+
+### Migration from v6.x
+
+Run `dart fix --apply` first: it renames the configs and builder parameters for you.
+
+| Before (v6) | After (v7) |
+|-------------|------------|
+| `DavViewConfig`, `CategoryDavViewConfig` | `DayViewConfig`, `CategoryDayViewConfig` |
+| `overflow(overflowItemBuilder:)` | `overflow(itemBuilder:)` |
+| `eventOnly(eventDayViewItemBuilder:)` | `eventOnly(itemBuilder:)` |
+| `category(eventBuilder: (constraints, category, time, event) => ...)` | `category(itemBuilder: (context, constraints, category, time, event) => ...)` |
+| `CategoryDayView(...)` and other view widgets | `CalendarDayView.category(...)` and the other factories |
+
+**Behavior changes:**
+- `time12` now defaults to `null`: time labels follow the app locale and the device 24-hour setting. Pass `time12: true` or `false` for the old fixed format.
+- The time column defaults to `TimeColumnPosition.start`, so it sits on the right in RTL apps. Use `TimeColumnPosition.left` to pin it left.
+- Events without an `end` use `config.defaultEventDuration` (30 minutes by default).
+
+See the [Changelog](CHANGELOG.md) for new features, such as `spanEventsAcrossRows` for category views.
+
+## Breaking Changes in v6.0.0
 
 ### Migration from v5.x
 

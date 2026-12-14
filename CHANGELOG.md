@@ -1,22 +1,48 @@
-## 7.0.0 (unreleased)
+## 7.0.0
+
+API cleanup, the long-requested category row span (#20), locale/RTL support and accessibility. Most renames migrate automatically with `dart fix --apply`.
 
 ### Breaking changes
 
-- [BREAKING] rename `DavViewConfig` → `DayViewConfig` and `CategoryDavViewConfig` → `CategoryDayViewConfig`. The old names remain as deprecated typedefs until 8.0.0; run `dart fix --apply` to migrate automatically.
+- [BREAKING] rename `DavViewConfig` → `DayViewConfig` and `CategoryDavViewConfig` → `CategoryDayViewConfig`. The old names remain as deprecated typedefs until 8.0.0.
+- [BREAKING] builder parameters are now `itemBuilder` in every factory: `overflow(overflowItemBuilder:)` and `eventOnly(eventDayViewItemBuilder:)` are deprecated aliases; `category(eventBuilder:)` and `categoryOverflow(eventBuilder:)` are renamed.
+- [BREAKING] `CategoryDayViewEventBuilder` now receives `BuildContext` first: `(context, constraints, category, time, event)`.
 - [BREAKING] concrete view widgets (`OverFlowCalendarDayView`, `CategoryDayView`, `CategoryOverflowDayView`, `InRowCalendarDayView`, `EventCalendarDayView`, `MultiColumnCalendarDayView`, `InRowEventRowWidget`) are no longer exported. Build views with the `CalendarDayView.*()` factories.
+- [BREAKING] `DayViewConfig.time12` is now `bool?` and defaults to `null`: default labels follow the app locale and the device 24-hour setting (e.g. `7:00 AM` in `en_US`). Pass `time12: true` / `false` to keep the fixed `07:00 AM` / `07:00` format.
+- [BREAKING] `DayViewDecoration.timeColumnPosition` defaults to the new `TimeColumnPosition.start`, which puts the time column on the right in RTL apps. Use `TimeColumnPosition.left` to keep it on the left everywhere.
 - [BREAKING] remove `OverflowTimeRowWidget` (deprecated in 6.1.0). Customize rows with `DayViewDecoration`.
-- [BREAKING] `DayEvent` is now `@immutable`; `hashCode` of `DayEvent` and `CategorizedDayEvent` uses `Object.hash` (fewer collisions, consistent with `==`).
+- [BREAKING] `DayEvent` is now `@immutable`; `hashCode` of `DayEvent` and `CategorizedDayEvent` uses `Object.hash`.
+
+### New features
+
+- add `CategoryDayViewConfig.spanEventsAcrossRows`: the regular category view stretches an event over every row it lasts into, stopping before the next row with its own events (#20)
+- add `DayViewConfig.defaultEventDuration` (category, overflow, multi-column) for events without an `end`, replacing the hardcoded 30 minutes; add `DayEvent.endOr()` / `durationInMinsOr()` and `kDefaultEventDuration`
+- add `TimeColumnPosition.start` / `end` and `DayViewDecoration.resolveTimeColumnPosition()`
+- tappable time rows and empty category cells are exposed to screen readers as labelled buttons
+- ship `lib/fix_data.yaml` so `dart fix` migrates the renames
+
+### Bug fixes
+
+- events that start before `startOfDay` but end inside the visible range (e.g. crossing midnight) were dropped; overflow, multi-column and category views now draw their visible part from the top
 
 ### Migration
 
 ```dart
 // 6.x
-CategoryDavViewConfig(currentDate: DateTime.now());
-CategoryDayView<String>(...);
+CalendarDayView.category<String>(
+  config: CategoryDavViewConfig(currentDate: DateTime.now()),
+  eventBuilder: (constraints, category, time, event) => Tile(event),
+  ...
+);
+CalendarDayView.overflow<String>(overflowItemBuilder: (context, constraints, i, event) => Tile(event), ...);
 
 // 7.x
-CategoryDayViewConfig(currentDate: DateTime.now());
-CalendarDayView.category<String>(...);
+CalendarDayView.category<String>(
+  config: CategoryDayViewConfig(currentDate: DateTime.now()),
+  itemBuilder: (context, constraints, category, time, event) => Tile(event),
+  ...
+);
+CalendarDayView.overflow<String>(itemBuilder: (context, constraints, i, event) => Tile(event), ...);
 ```
 
 ## 6.1.0
