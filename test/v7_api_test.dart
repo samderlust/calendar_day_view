@@ -180,4 +180,72 @@ void main() {
       expect(const DayViewDecoration(timeColumnPosition: TimeColumnPosition.left).resolveTimeColumnPosition(TextDirection.rtl), TimeColumnPosition.left);
     });
   });
+
+  group('events that start before the visible range', () {
+    final day = DateTime(2026, 1, 2);
+    final overnight = DayEvent<String>(value: 'night', start: DateTime(2026, 1, 1, 23), end: DateTime(2026, 1, 2, 8));
+
+    test('processOverflowEvents starts the row at startOfDay', () {
+      final rows = processOverflowEvents<String>([overnight], startOfDay: DateTime(2026, 1, 2, 7), endOfDay: DateTime(2026, 1, 2, 19));
+      expect(rows.single.start, DateTime(2026, 1, 2, 7));
+    });
+
+    test('events that end before the range are still skipped', () {
+      final early = DayEvent<String>(value: 'early', start: DateTime(2026, 1, 2, 5), end: DateTime(2026, 1, 2, 7));
+      expect(assignColumns([early], startOfDay: DateTime(2026, 1, 2, 7), endOfDay: DateTime(2026, 1, 2, 19)), isEmpty);
+    });
+
+    testWidgets('multiColumn draws the visible part from the top', (tester) async {
+      BoxConstraints? seen;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: CalendarDayView.multiColumn<String>(
+            events: [overnight, DayEvent<String>(value: 'seven', start: DateTime(2026, 1, 2, 7), end: DateTime(2026, 1, 2, 7, 30))],
+            config: MultiColumnDayViewConfig<String>(currentDate: day, heightPerMin: 1, showCurrentTimeLine: false),
+            itemBuilder: (context, constraints, event, column, total) {
+              if (event.value == 'night') seen = constraints;
+              return Text(event.value);
+            },
+          ),
+        ),
+      ));
+      expect(seen?.maxHeight, 60);
+      expect(tester.getTopLeft(find.text('night')).dy, tester.getTopLeft(find.text('seven')).dy);
+    });
+
+    testWidgets('overflow draws the visible part from the top', (tester) async {
+      BoxConstraints? seen;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: CalendarDayView.overflow<String>(
+            events: [overnight],
+            config: OverFlowDayViewConfig(currentDate: day, heightPerMin: 1, showCurrentTimeLine: false),
+            itemBuilder: (context, constraints, index, event) {
+              seen = constraints;
+              return const SizedBox();
+            },
+          ),
+        ),
+      ));
+      expect(seen?.maxHeight, 60);
+    });
+
+    testWidgets('category shows it in the first row', (tester) async {
+      BoxConstraints? seen;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: CalendarDayView.category<String>(
+            events: [CategorizedDayEvent(categoryId: 'a', value: 'night', start: DateTime(2026, 1, 1, 23), end: DateTime(2026, 1, 2, 8, 30))],
+            categories: [EventCategory(id: 'a', name: 'A')],
+            config: CategoryDayViewConfig(currentDate: day, heightPerMin: 1, showCurrentTimeLine: false, spanEventsAcrossRows: true),
+            itemBuilder: (context, constraints, category, time, event) {
+              seen = constraints;
+              return const SizedBox();
+            },
+          ),
+        ),
+      ));
+      expect(seen?.maxHeight, 120);
+    });
+  });
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../calendar_day_view.dart';
+import '../../extensions/date_time_extension.dart';
+import '../../extensions/day_event_layout_extension.dart';
 import '../../utils/multi_column_utils.dart';
 import '../../widgets/background_ignore_pointer.dart';
 import '../../widgets/current_time_line_widget.dart';
@@ -184,16 +186,17 @@ class _MultiColumnCalendarDayViewState<T extends Object> extends State<MultiColu
   List<Widget> _buildEventWidgets(BuildContext context, double eventColumnWidth, double eventColumnLeft) {
     return _columnEvents.map((ce) {
       final event = ce.event;
-      final top = event.minutesFrom(widget.config.timeStart) * widget.config.heightPerMin;
+      final visibleStart = event.startFrom(widget.config.timeStart);
+      final top = visibleStart.minuteFrom(widget.config.timeStart) * widget.config.heightPerMin;
 
       final columnWidth = eventColumnWidth / ce.totalColumns;
       final left = eventColumnLeft + ce.column * columnWidth;
 
-      var height = event.durationInMinsOr(widget.config.defaultEventDuration) * widget.config.heightPerMin;
+      var height = event.visibleMinsFrom(widget.config.timeStart, widget.config.defaultEventDuration) * widget.config.heightPerMin;
       if (widget.config.cropBottomEvents) {
         final eventEnd = event.endOr(widget.config.defaultEventDuration);
         if (eventEnd.isAfter(widget.config.timeEnd)) {
-          final maxMinutes = widget.config.timeEnd.difference(event.start).inMinutes;
+          final maxMinutes = widget.config.timeEnd.difference(visibleStart).inMinutes;
           height = maxMinutes * widget.config.heightPerMin;
         }
       }

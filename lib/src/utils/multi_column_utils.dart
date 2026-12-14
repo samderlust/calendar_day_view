@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../../calendar_day_view.dart';
+import '../extensions/day_event_layout_extension.dart';
 
 /// Assigns events to columns for a multi-column overlap layout.
 ///
@@ -14,7 +15,7 @@ import '../../calendar_day_view.dart';
 ///    into clusters so they all share the same [ColumnEvent.totalColumns]
 ///    value, producing uniform widths within each cluster.
 ///
-/// Events outside `[startOfDay, endOfDay]` are filtered out. Events with a
+/// Events that do not overlap `[startOfDay, endOfDay]` are filtered out. Events with a
 /// null [DayEvent.end] are treated as [defaultEventDuration] long.
 ///
 /// This function is the default behavior when
@@ -36,7 +37,7 @@ List<ColumnEvent<T>> assignColumns<T extends Object>(
     });
 
   // Filter to day range if provided
-  final filtered = (startOfDay != null && endOfDay != null) ? sorted.where((e) => !e.start.isBefore(startOfDay) && !e.start.isAfter(endOfDay)).toList() : sorted;
+  final filtered = (startOfDay != null && endOfDay != null) ? sorted.where((e) => e.overlapsRange(startOfDay, endOfDay, defaultEventDuration)).toList() : sorted;
 
   if (filtered.isEmpty) return [];
 

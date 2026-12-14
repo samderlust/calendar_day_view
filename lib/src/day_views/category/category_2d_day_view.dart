@@ -3,6 +3,7 @@ import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 
 import '../../../calendar_day_view.dart';
 import '../../extensions/date_time_extension.dart';
+import '../../extensions/day_event_layout_extension.dart';
 import '../../widgets/current_time_line_widget.dart';
 import '../../widgets/time_row_parts.dart';
 import '../current_time_mixin.dart';
@@ -367,11 +368,11 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
           Builder(builder: (context) {
             final event = shown[i];
             final constraints = BoxConstraints(
-              maxHeight: event.durationInMinsOr(config.defaultEventDuration) * config.heightPerMin,
+              maxHeight: event.visibleMinsFrom(time, config.defaultEventDuration) * config.heightPerMin,
               maxWidth: width,
             );
             return Positioned(
-              top: event.start.minuteFrom(time) * config.heightPerMin,
+              top: event.startFrom(time).minuteFrom(time) * config.heightPerMin,
               left: i * width,
               child: Container(
                 constraints: constraints,
@@ -433,7 +434,9 @@ class _CellLayout<T extends Object> {
     for (final event in events) {
       final column = columnOf[event.categoryId];
       if (column == null) continue;
-      final rowIdx = timeList.indexWhere((time) => event.startInThisGap(time, timeGap));
+      var rowIdx = timeList.indexWhere((time) => event.startInThisGap(time, timeGap));
+      // An event that started before the first row (e.g. crossing midnight) shows in the first row.
+      if (rowIdx == -1 && timeList.isNotEmpty && event.overlapsRange(timeList.first, timeList.first, defaultEventDuration)) rowIdx = 0;
       if (rowIdx == -1) continue;
       (cells[(column, rowIdx + 1)] ??= []).add(event);
     }
