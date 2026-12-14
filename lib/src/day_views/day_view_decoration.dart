@@ -38,6 +38,9 @@ class DayViewDecoration {
   /// Custom current time line widget
   ///
   /// If null, the default red line with circle is used.
+  ///
+  /// In the multi-day view the line is placed in today's column: `top` is
+  /// relative to the grid and `width` is that column's width.
   final CurrentTimeLineBuilder? currentTimeLine;
 
   /// Custom background per time row

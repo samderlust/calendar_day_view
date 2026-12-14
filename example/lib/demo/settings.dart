@@ -132,7 +132,9 @@ class DemoSettings extends ChangeNotifier {
   ///
   /// [gridNowLine] is false for the category views, which draw the current
   /// time line per cell, so the full-width pill would repeat in each column.
-  DayViewDecoration decoration(BuildContext context, {bool gridNowLine = true, DayViewSectionBuilder? header}) {
+  /// [columnNowLine] draws the custom line without the time-column pill, for
+  /// the multi-day view, which places it in today's column.
+  DayViewDecoration decoration(BuildContext context, {bool gridNowLine = true, bool columnNowLine = false, DayViewSectionBuilder? header}) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final physicalSide = DayViewDecoration(timeColumnPosition: position).resolveTimeColumnPosition(textDirection);
@@ -150,7 +152,8 @@ class DemoSettings extends ChangeNotifier {
       currentTimeLineColor: scheme.error,
       rowBackground: (shadeLunch || shadeOffHours) ? (context, time, constraints) => _rowBackground(context, time) : null,
       divider: (context, time) => _divider(scheme, time, physicalSide),
-      currentTimeLine: customNowLine && gridNowLine ? (top, width) => _NowLine(top: top, width: width, side: physicalSide, columnWidth: timeColumnWidth) : null,
+      currentTimeLine:
+          customNowLine && gridNowLine ? (top, width) => _NowLine(top: top, width: width, side: columnNowLine ? TimeColumnPosition.none : physicalSide, columnWidth: timeColumnWidth) : null,
       header: showHeader ? header : null,
     );
   }
@@ -229,6 +232,15 @@ class _NowLine extends StatelessWidget {
               if (hasColumn && side == TimeColumnPosition.left) ...[const SizedBox(width: 4), pill, const SizedBox(width: 4)],
               if (!hasColumn) Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
               line,
+              if (!hasColumn)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
+                  child: Text(
+                    DateFormat.Hm().format(DateTime.now()),
+                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()]),
+                  ),
+                ),
               if (hasColumn && side == TimeColumnPosition.right) ...[const SizedBox(width: 4), pill, const SizedBox(width: 4)],
             ],
           ),

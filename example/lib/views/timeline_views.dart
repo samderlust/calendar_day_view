@@ -8,7 +8,7 @@ import '../demo/store.dart';
 import 'common.dart';
 
 /// Config shared by the week and day views.
-MultiColumnDayViewConfig<Meeting> _multiConfig(BuildContext context, DemoSettings s, DateTime date, {ScrollController? controller, DayViewSectionBuilder? header, bool gridNowLine = true}) =>
+MultiColumnDayViewConfig<Meeting> _multiConfig(BuildContext context, DemoSettings s, DateTime date, {ScrollController? controller, DayViewSectionBuilder? header, bool columnNowLine = false}) =>
     MultiColumnDayViewConfig<Meeting>(
       currentDate: date,
       startOfDay: s.startOfDay,
@@ -24,7 +24,7 @@ MultiColumnDayViewConfig<Meeting> _multiConfig(BuildContext context, DemoSetting
       dragSnapMinutes: s.dragSnap,
       allDayRowHeight: 26,
       controller: controller,
-      decoration: s.decoration(context, header: header, gridNowLine: gridNowLine),
+      decoration: s.decoration(context, header: header, columnNowLine: columnNowLine),
     );
 
 Widget _tile(BuildContext context, BoxConstraints constraints, DayEvent<Meeting> event, int column, int total) => EventTile(
@@ -66,8 +66,8 @@ class WeekView extends StatelessWidget {
             context,
             s,
             start,
-            // The custom pill spans the whole grid; the built-in line marks today's column only.
-            gridNowLine: false,
+            // The view places a custom line in today's column, so skip the time-column pill.
+            columnNowLine: true,
             header: (context) => const GestureHint(text: 'Long-press an event to move it, even to another day · drag its bottom edge to resize · long-press empty space to draw a new one'),
           ),
           events: events,

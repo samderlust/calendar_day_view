@@ -137,6 +137,27 @@ void main() {
       expect(tapped, DateTime(2026, 3, 3, 10));
     });
 
+    testWidgets('a custom current time line is placed in today\'s column', (tester) async {
+      final yesterday = DateUtils.addDaysToDate(DateUtils.dateOnly(DateTime.now()), -1);
+      await tester.pumpWidget(_app(CalendarDayView.multiDay<String>(
+        numberOfDays: 3,
+        events: const [],
+        itemBuilder: _tile,
+        config: MultiColumnDayViewConfig<String>(
+          currentDate: yesterday,
+          startOfDay: const TimeOfDay(hour: 0, minute: 0),
+          endOfDay: const TimeOfDay(hour: 23, minute: 59),
+          heightPerMin: 1,
+          decoration: DayViewDecoration(
+            currentTimeLine: (top, width) => Positioned(top: top, left: 0, width: width, child: const SizedBox(key: ValueKey('now'), height: 2)),
+          ),
+        ),
+      )));
+      final line = tester.getRect(find.byKey(const ValueKey('now')));
+      expect(line.left, moreOrLessEquals(70 + dayWidth));
+      expect(line.width, moreOrLessEquals(dayWidth));
+    });
+
     testWidgets('all-day bars span the days they cover', (tester) async {
       await tester.pumpWidget(_app(CalendarDayView.multiDay<String>(
         numberOfDays: 3,

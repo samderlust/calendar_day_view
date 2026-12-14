@@ -395,7 +395,16 @@ class _MultiColumnCalendarDayViewState<T extends Object> extends State<MultiColu
             ),
             if (_create != null) _buildCreatePreview(context, dates),
             if (dragPreview != null) dragPreview,
-            if (showNow)
+            if (showNow && decoration.currentTimeLine != null && _days > 1)
+              // Multi-day: the custom line is laid out inside today's column only.
+              Positioned(
+                left: _dayLeft(todayIndex),
+                width: _dayWidth,
+                top: 0,
+                bottom: 0,
+                child: IgnorePointer(child: Stack(clipBehavior: Clip.none, children: [decoration.currentTimeLine!(nowTop, _dayWidth)])),
+              )
+            else if (showNow)
               decoration.currentTimeLine?.call(nowTop, viewWidth) ??
                   CurrentTimeLineWidget(
                     top: nowTop,
