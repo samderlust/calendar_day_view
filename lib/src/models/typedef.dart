@@ -41,7 +41,7 @@ typedef EventDayViewItemBuilder<T extends Object> = Widget Function(
 /// Callback invoked when the user taps an empty time slot.
 ///
 /// The reported [DateTime] is rounded to the nearest 5 minutes by the view.
-typedef OnTimeTap = Function(DateTime time);
+typedef OnTimeTap = void Function(DateTime time);
 
 /// Builder for a single event cell in the category views
 /// ([CategoryDayView] / [CategoryOverflowDayView]).
@@ -60,7 +60,7 @@ typedef CategoryDayViewEventBuilder<T extends Object> = Widget Function(
 /// Callback invoked when the user taps a category cell.
 ///
 /// Provides the category column and row time that were tapped.
-typedef CategoryDayViewTileTap<T extends Object> = Function(
+typedef CategoryDayViewTileTap<T extends Object> = void Function(
   EventCategory category,
   DateTime time,
 );
@@ -97,6 +97,10 @@ typedef DayViewSectionBuilder = Widget Function(BuildContext context);
 /// [top] is the vertical offset (in logical pixels) at which the line
 /// should be rendered relative to the day start, and [width] is the
 /// available horizontal width.
+///
+/// In the in-row view, [top] is relative to the current row. In the category
+/// views, the builder is called once per cell of the current row, with [top]
+/// relative to that cell and [width] equal to the cell width.
 typedef CurrentTimeLineBuilder = Widget Function(double top, double width);
 
 /// Builder for a custom background widget per time row.

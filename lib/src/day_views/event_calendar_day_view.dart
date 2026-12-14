@@ -1,12 +1,17 @@
-import 'package:calendar_day_view/src/extensions/date_time_extension.dart';
 import 'package:flutter/material.dart';
 
 import '../../calendar_day_view.dart';
+import '../extensions/date_time_extension.dart';
+import '../widgets/time_row_parts.dart';
 
 /// Day View that only show time slot with Events
 ///
 /// this day view doesn't display with a fixed time gap
 /// it listed and sorted by the time that the events start
+///
+/// [DavViewConfig.startOfDay], [DavViewConfig.endOfDay],
+/// [DavViewConfig.showCurrentTimeLine] and [DavViewConfig.scrollToCurrentTime]
+/// have no effect on this view.
 class EventCalendarDayView<T extends Object> extends StatefulWidget implements CalendarDayView<T> {
   const EventCalendarDayView({
     super.key,
@@ -40,21 +45,11 @@ class _EventCalendarDayViewState<T extends Object> extends State<EventCalendarDa
     _timesInDay = getTimeList();
   }
 
-  List<DateTime> getTimeList() {
-    final Set<DateTime> list = {};
-    list.addAll(widget.events.map((e) => widget.config.showHourly ? e.start.hourOnly() : e.start.cleanSec()).toList()
-      ..sort(
-        (a, b) {
-          final hourComparison = a.hour.compareTo(b.hour);
-          if (hourComparison != 0) {
-            return hourComparison;
-          } else {
-            return a.minute.compareTo(b.minute);
-          }
-        },
-      ));
-    return list.toList();
-  }
+  DateTime _slotOf(DayEvent<T> event) => widget.config.showHourly ? event.start.hourOnly() : event.start.cleanSec();
+
+  /// Distinct time slots that contain events, in chronological order
+  /// (full date and time, so events on different days never merge).
+  List<DateTime> getTimeList() => widget.events.map(_slotOf).toSet().toList()..sort();
 
   @override
   void didUpdateWidget(covariant EventCalendarDayView<T> oldWidget) {
@@ -76,15 +71,13 @@ class _EventCalendarDayViewState<T extends Object> extends State<EventCalendarDa
           itemCount: _timesInDay.length,
           itemBuilder: (context, index) {
             final time = _timesInDay.elementAt(index);
-            final events = widget.events.where(
-              (event) => widget.config.showHourly ? event.startAtHour(time) : event.startAt(time),
-            );
+            final events = widget.events.where((event) => _slotOf(event) == time).toList();
             return Padding(
               padding: widget.config.timeSlotPadding ?? const EdgeInsets.symmetric(vertical: 5),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  _buildDivider(time),
+                  buildTimeRowDivider(context, widget.config, time, thickness: 1),
                   Row(
                     mainAxisSize: MainAxisSize.max,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,40 +102,13 @@ class _EventCalendarDayViewState<T extends Object> extends State<EventCalendarDa
     );
   }
 
-  Widget _buildDivider(DateTime time) {
-    final decoration = widget.config.decoration;
-    if (decoration.divider != null) {
-      return Builder(
-        builder: (context) => decoration.divider!(context, time) ?? const SizedBox.shrink(),
-      );
-    }
-    final leftIndent = decoration.timeColumnPosition == TimeColumnPosition.left ? decoration.effectiveTimeColumnWidth + 3 : 0.0;
-    final rightIndent = decoration.timeColumnPosition == TimeColumnPosition.right ? decoration.effectiveTimeColumnWidth + 3 : 0.0;
-    return Divider(
-      color: decoration.dividerColor ?? Colors.amber,
-      height: 0,
-      thickness: 1,
-      indent: leftIndent,
-      endIndent: rightIndent,
-    );
-  }
-
   Widget _buildTimeLabel(BuildContext context, DateTime time) {
-    final decoration = widget.config.decoration;
     return Transform(
       transform: Matrix4.translationValues(0, -20, 0),
       child: SizedBox(
         height: 40,
-        width: decoration.timeColumnWidth,
-        child: decoration.timeLabel?.call(context, time) ??
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                widget.config.time12 ? time.hourDisplay12 : time.hourDisplay24,
-                style: decoration.timeTextStyle,
-                maxLines: 1,
-              ),
-            ),
+        width: widget.config.decoration.timeColumnWidth,
+        child: buildTimeLabelContent(context, widget.config, time),
       ),
     );
   }

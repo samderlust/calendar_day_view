@@ -9,50 +9,40 @@ const _defaultDurationMinutes = 30;
 ///
 /// where each row contains multiple DayEvent that happen overlap each other
 /// in the time range of a row.
-
+///
+/// Events whose start is outside `[startOfDay, endOfDay]` are skipped. When
+/// [cropBottomEvents] is true, row ends are clamped to [endOfDay].
 List<OverflowEventsRow<T>> processOverflowEvents<T extends Object>(
   List<DayEvent<T>> sortedEvents, {
   required DateTime startOfDay,
   required DateTime endOfDay,
   bool cropBottomEvents = false,
 }) {
-  if (sortedEvents.isEmpty) return [];
+  final inRange = sortedEvents.where((e) => !e.start.isBefore(startOfDay) && !e.start.isAfter(endOfDay)).toList();
+  if (inRange.isEmpty) return [];
+
+  DateTime resolveEnd(DayEvent<T> event) {
+    final end = event.end ?? event.start.add(const Duration(minutes: _defaultDurationMinutes));
+    return cropBottomEvents && end.isAfter(endOfDay) ? endOfDay : end;
+  }
 
   final List<OverflowEventsRow<T>> rows = [];
-
-  DateTime resolveEnd(DayEvent<T> event) =>
-      event.end ?? event.start.add(const Duration(minutes: _defaultDurationMinutes));
-
   var currentRow = OverflowEventsRow<T>(
-    events: [sortedEvents.first],
-    start: sortedEvents.first.start.cleanSec(),
-    end: resolveEnd(sortedEvents.first),
+    events: [inRange.first],
+    start: inRange.first.start.cleanSec(),
+    end: resolveEnd(inRange.first),
   );
 
-  for (var i = 1; i < sortedEvents.length; i++) {
-    final event = sortedEvents[i];
-
-    // Skip events outside the day range
-    if (event.start.isBefore(startOfDay) || event.start.isAfter(endOfDay)) {
-      continue;
-    }
-
+  for (var i = 1; i < inRange.length; i++) {
+    final event = inRange[i];
     final eventEnd = resolveEnd(event);
 
     if (event.start.isBefore(currentRow.end)) {
-      // Event overlaps with current row
-      final newEnd = cropBottomEvents
-          ? eventEnd.isBefore(endOfDay)
-              ? eventEnd
-              : endOfDay
-          : eventEnd;
-
       currentRow = currentRow.copyWith(
         events: [...currentRow.events, event],
-        end: eventEnd.isAfter(currentRow.end) ? newEnd : currentRow.end,
+        end: eventEnd.isAfter(currentRow.end) ? eventEnd : currentRow.end,
       );
     } else {
-      // Start new row
       rows.add(currentRow);
       currentRow = OverflowEventsRow(
         events: [event],
@@ -62,6 +52,6 @@ List<OverflowEventsRow<T>> processOverflowEvents<T extends Object>(
     }
   }
 
-  rows.add(currentRow); // Add the last row
+  rows.add(currentRow);
   return rows;
 }

@@ -23,9 +23,7 @@ List<ColumnEvent<String>> _stackStrategy(
   DateTime? startOfDay,
   DateTime? endOfDay,
 }) {
-  final filtered = (startOfDay != null && endOfDay != null)
-      ? events.where((e) => !e.start.isBefore(startOfDay) && !e.start.isAfter(endOfDay))
-      : events;
+  final filtered = (startOfDay != null && endOfDay != null) ? events.where((e) => !e.start.isBefore(startOfDay) && !e.start.isAfter(endOfDay)) : events;
   return [
     for (final e in filtered) ColumnEvent(event: e, column: 0, totalColumns: 1),
   ];
@@ -39,9 +37,7 @@ List<ColumnEvent<String>> _halfWidthStrategy(
   DateTime? endOfDay,
 }) {
   final sorted = [...events]..sort((a, b) => a.start.compareTo(b.start));
-  final filtered = (startOfDay != null && endOfDay != null)
-      ? sorted.where((e) => !e.start.isBefore(startOfDay) && !e.start.isAfter(endOfDay)).toList()
-      : sorted;
+  final filtered = (startOfDay != null && endOfDay != null) ? sorted.where((e) => !e.start.isBefore(startOfDay) && !e.start.isAfter(endOfDay)).toList() : sorted;
   return [
     for (var i = 0; i < filtered.length; i++) ColumnEvent(event: filtered[i], column: i % 2, totalColumns: 2),
   ];

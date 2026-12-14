@@ -68,7 +68,7 @@ class DayEvent<T extends Object> {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is DayEvent<T> && other.value == value && other.start == start && other.end == end && other.name == name;
+    return other.runtimeType == runtimeType && other is DayEvent<T> && other.value == value && other.start == start && other.end == end && other.name == name;
   }
 
   @override
@@ -113,9 +113,7 @@ extension DayEventExtension on DayEvent {
   /// Whether this event's start falls in the same hour as [timePoint].
   bool startAtHour(DateTime timePoint) => start.hour == timePoint.hour;
 
-  /// Comparator by start time — returns -1 if this starts before [other],
-  /// otherwise 1.
-  int compare(DayEvent other) {
-    return start.isBefore(other.start) ? -1 : 1;
-  }
+  /// Comparator by start time — negative if this starts before [other],
+  /// positive if after, and 0 when both start at the same moment.
+  int compare(DayEvent other) => start.compareTo(other.start);
 }

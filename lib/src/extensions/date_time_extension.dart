@@ -3,16 +3,19 @@ import 'package:flutter/material.dart';
 extension DateTimeExtension on DateTime {
   bool same(DateTime other) => hour == other.hour && minute == other.minute;
 
-  int minuteFrom(DateTime timePoint) {
-    return (hour - timePoint.hour) * 60 + (minute - timePoint.minute);
-  }
+  /// Whole minutes from [timePoint] to this time (seconds ignored).
+  ///
+  /// Negative when this time is before [timePoint]. Takes the full date into
+  /// account, so it stays correct across days.
+  int minuteFrom(DateTime timePoint) => cleanSec().difference(timePoint.cleanSec()).inMinutes;
 
   int minuteUntil(DateTime timePoint) {
     return timePoint.cleanSec().difference(cleanSec()).inMinutes;
   }
 
+  /// Whether this moment falls inside `[timePoint, timePoint + gap minutes)`.
   bool inTheGap(DateTime timePoint, int gap) {
-    return hour == timePoint.hour && (minute >= timePoint.minute && minute < (timePoint.minute + gap));
+    return !isBefore(timePoint) && isBefore(timePoint.add(Duration(minutes: gap)));
   }
 
   DateTime copyTimeAndMinClean(TimeOfDay tod) => copyWith(

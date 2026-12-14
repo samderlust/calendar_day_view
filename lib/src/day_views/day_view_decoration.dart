@@ -19,8 +19,9 @@ class DayViewDecoration {
   /// Time label text style
   final TextStyle? timeTextStyle;
 
-  /// Color of time point label
-  /// Used as fallback when [timeTextStyle] is null
+  /// Color of time point label.
+  ///
+  /// Used as fallback when [timeTextStyle] is null. Applies to every view.
   final Color? timeTextColor;
 
   /// Time slot divider color
@@ -72,6 +73,10 @@ class DayViewDecoration {
     this.header,
     this.footer,
   });
+
+  /// Text style used by the default time label: [timeTextStyle], or a style
+  /// built from [timeTextColor] when no style is given.
+  TextStyle? get effectiveTimeTextStyle => timeTextStyle ?? (timeTextColor == null ? null : TextStyle(color: timeTextColor));
 
   /// Effective time column width — 0 when [timeColumnPosition] is [TimeColumnPosition.none]
   double get effectiveTimeColumnWidth => timeColumnPosition == TimeColumnPosition.none ? 0 : timeColumnWidth;

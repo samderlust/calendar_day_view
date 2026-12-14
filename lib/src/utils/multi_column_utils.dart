@@ -38,9 +38,7 @@ List<ColumnEvent<T>> assignColumns<T extends Object>(
     });
 
   // Filter to day range if provided
-  final filtered = (startOfDay != null && endOfDay != null)
-      ? sorted.where((e) => !e.start.isBefore(startOfDay) && !e.start.isAfter(endOfDay)).toList()
-      : sorted;
+  final filtered = (startOfDay != null && endOfDay != null) ? sorted.where((e) => !e.start.isBefore(startOfDay) && !e.start.isAfter(endOfDay)).toList() : sorted;
 
   if (filtered.isEmpty) return [];
 

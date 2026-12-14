@@ -1,11 +1,35 @@
 # Calendar Day View
 
 [![pub package](https://img.shields.io/pub/v/calendar_day_view.svg)](https://pub.dev/packages/calendar_day_view)
-[![style: very good analysis](https://img.shields.io/badge/style-very_good_analysis-B22C89.svg)](https://pub.dev/packages/very_good_analysis)
+[![pub likes](https://img.shields.io/pub/likes/calendar_day_view)](https://pub.dev/packages/calendar_day_view/score)
+[![pub points](https://img.shields.io/pub/points/calendar_day_view)](https://pub.dev/packages/calendar_day_view/score)
+[![style: flutter lints](https://img.shields.io/badge/style-flutter__lints-40c4ff.svg)](https://pub.dev/packages/flutter_lints)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Buy Me A Coffee](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/samderlust)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/samderlust)
 
 A powerful and customizable Flutter library for displaying calendar events in day view format. Perfect for applications requiring detailed daily event visualization.
+
+## 🆕 What's New in v6.1.0
+
+A bug-fix and polish release. No breaking changes.
+
+- **Last row no longer missing** — with the default `endOfDay` of 18:59, the 18:00 row is now drawn (previously the grid stopped at 17:00 and late events fell below it)
+- **Views size from their parent** — overflow, multi-column and category views use the space they are given instead of the full screen width, so they work in split views, side panels and dialogs
+- **In-row view** — each event appears once, in the row where it starts (`[row, row + timeGap)`); `onTimeTap` now reports the tapped time rounded to 5 minutes, and empty space in a row is tappable
+- **Current time line** — starts at the event column for every `timeColumnPosition`, only shows on the matching date, keeps ticking when `showCurrentTimeLine` is switched on after the first build, and updates on the minute boundary
+- **Category views**
+  - `showCurrentTimeLine` and `scrollToCurrentTime` now work (vertical scroll uses `CategoryDayViewController.verticalScrollController` when given)
+  - `evenRowColor`, `oddRowColor`, `verticalDivider`, `horizontalDivider`, `headerDecoration` (whole header row), `physics`, `decoration.dividerColor` and `decoration.timeTextColor` are now applied
+  - all categories fit the width when `allowHorizontalScroll` is false
+  - overflow cells place events at the right offset for any `timeGap`, and honor `showAllEventsInCell`
+  - cells built with `emptyTileBuilder` still fire `onTimeTap`
+  - `CategoryDayViewController.dispose()` no longer disposes scroll controllers you passed in; tab navigation is clamped to the scroll range
+- **Overflow view** — `moreOnRowButton` is used; events starting before `startOfDay` are skipped consistently; `cropBottomEvents` applies to every row
+- **Event-only view** — events on different days are no longer merged into one time slot
+- **Models** — `CategorizedDayEvent.copyWith` keeps the category; `DayEvent.compare` returns 0 for equal starts; equality between `DayEvent` and `CategorizedDayEvent` is symmetric
+- `decoration.timeTextColor` now works in every view; `InRowDayViewConfig` has a `const` constructor
+
+See the [Changelog](CHANGELOG.md) for the full list.
 
 ## 🚨 Breaking Changes in v6.0.0
 
@@ -56,14 +80,14 @@ Properties moved to `DayViewDecoration`: `timeColumnWidth`, `timeTextStyle`, `ti
 
 ### What's New in v6.0.0
 
-- **Auto-scroll to current time** — set `scrollToCurrentTime: true` in config to auto-scroll on load (overflow and in-row views)
-- **Custom current time line** — use `currentTimeLineBuilder` in config to fully customize the current time indicator
+- **Auto-scroll to current time** — set `scrollToCurrentTime: true` in config to auto-scroll on load (overflow, multi-column and in-row views; category views from v6.1.0)
+- **Custom current time line** — use `currentTimeLine` in `DayViewDecoration` to fully customize the current time indicator
 - **Show all events in category cell** — set `showAllEventsInCell: true` in `CategoryDavViewConfig` to display all events horizontally instead of only the first
 - **Empty tile builder** — use `emptyTileBuilder` in category views to customize empty cells
 - **Null end time safety** — overflow views now default to 30 min duration for events without an end time instead of crashing
 - **Multi-Column Day View** — new Google Calendar-style layout where overlapping events are placed side-by-side in columns with smart column reuse
-- **Config consolidation** — `currentTimeLineColor` and `cropBottomEvents` moved to base `DavViewConfig`, available to all views without duplication
-- **Time row background builder** — use `timeRowBackgroundBuilder` in config to shade specific time ranges (lunch break, working hours, unavailable blocks) in overflow, multi-column, and in-row views
+- **Config consolidation** — `cropBottomEvents` moved to base `DavViewConfig`, available to all views without duplication
+- **Time row background builder** — use `rowBackground` in `DayViewDecoration` to shade specific time ranges (lunch break, working hours, unavailable blocks) in overflow, multi-column, and in-row views
 - **Divider builder** — use `divider` in `DayViewDecoration` for custom dividers per row (dashed lines, per-row thickness, hide specific dividers)
 - **`DayViewDecoration`** — new visual decoration class groups all styling and builder callbacks. Reusable across view types for shared theming
 - **Time column position** — `timeColumnPosition: TimeColumnPosition.left | .right | .none` in decoration for flexible layouts
@@ -94,7 +118,7 @@ Check out the live demo at: [https://samderlust.github.io/calendardayview](https
 - 🕒 Current time indicator with custom builder support
 - 👆 Interactive time slot tapping
 - 🎨 Fully customizable event widgets
-- 📱 Responsive design support
+- 📱 Responsive: views size themselves from their parent, not the screen
 - 🔄 Auto-scroll to current time on load
 - 📋 Show all events or first-only in category cells
 - 🏷️ Custom empty tile builder for category views
@@ -300,6 +324,12 @@ We welcome contributions! Please feel free to submit a Pull Request. For major c
 ## 📝 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## ☕ Support
+
+If this package saves you time, you can support its development:
+
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/samderlust)
 
 ## 🙏 Acknowledgments
 
