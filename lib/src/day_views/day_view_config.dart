@@ -110,6 +110,13 @@ abstract class DavViewConfig {
 ///
 /// Adds category-specific options such as header decoration, logo, column
 /// layout, and alternating row colors.
+///
+/// Vertical scrolling uses [CategoryDayViewController.verticalScrollController]
+/// when a controller is given; [physics] applies to both scroll directions.
+/// From [DayViewDecoration], the category views use [DayViewDecoration.timeColumnWidth],
+/// the time label settings, [DayViewDecoration.dividerColor],
+/// [DayViewDecoration.currentTimeLine], [DayViewDecoration.currentTimeLineColor]
+/// and the header/footer builders.
 final class CategoryDavViewConfig extends DavViewConfig {
   /// Decoration applied to the header row (the row showing category names).
   final BoxDecoration? headerDecoration;
@@ -123,7 +130,8 @@ final class CategoryDavViewConfig extends DavViewConfig {
 
   /// Number of category columns visible per page.
   ///
-  /// Only has effect when [allowHorizontalScroll] is true.
+  /// Only has effect when [allowHorizontalScroll] is true. Otherwise every
+  /// category fits the available width.
   final int columnsPerPage;
 
   /// Background color applied to even-indexed time rows (0, 2, 4, ...).
@@ -133,9 +141,13 @@ final class CategoryDavViewConfig extends DavViewConfig {
   final Color? oddRowColor;
 
   /// Custom vertical divider between category columns.
+  ///
+  /// Only its `color` and `thickness` are used.
   final VerticalDivider? verticalDivider;
 
   /// Custom horizontal divider between time rows.
+  ///
+  /// Only its `color` and `thickness` are used.
   final Divider? horizontalDivider;
 
   /// Whether the header row stays pinned to the top while scrolling.
@@ -148,7 +160,7 @@ final class CategoryDavViewConfig extends DavViewConfig {
 
   /// When true, all events that fall in the same category cell are rendered
   /// horizontally side-by-side. When false (default), only the first event
-  /// is shown.
+  /// is shown. Applies to both [CategoryDayView] and [CategoryOverflowDayView].
   final bool showAllEventsInCell;
 
   /// Creates a [CategoryDavViewConfig].
@@ -170,6 +182,8 @@ final class CategoryDavViewConfig extends DavViewConfig {
     super.time12,
     super.heightPerMin,
     super.showCurrentTimeLine,
+    super.physics,
+    super.scrollToCurrentTime,
     super.decoration,
     this.categoryTitleTextStyle,
   });
@@ -258,7 +272,7 @@ final class InRowDayViewConfig extends EventDayViewConfig {
   final bool showWithEventOnly;
 
   /// Creates an [InRowDayViewConfig].
-  InRowDayViewConfig({
+  const InRowDayViewConfig({
     required super.currentDate,
     super.scrollToCurrentTime,
     super.startOfDay,

@@ -139,8 +139,7 @@ class SegmentSetting<T> extends StatelessWidget {
         width: double.infinity,
         child: SegmentedButton<T>(
           segments: [
-            for (var i = 0; i < options.length; i++)
-              ButtonSegment(value: options[i], label: Text(labels[i])),
+            for (var i = 0; i < options.length; i++) ButtonSegment(value: options[i], label: Text(labels[i])),
           ],
           selected: {value},
           onSelectionChanged: (v) => onChanged(v.first),

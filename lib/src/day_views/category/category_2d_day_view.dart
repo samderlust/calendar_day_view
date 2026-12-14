@@ -3,6 +3,8 @@ import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 
 import '../../../calendar_day_view.dart';
 import '../../extensions/date_time_extension.dart';
+import '../../widgets/current_time_line_widget.dart';
+import '../current_time_mixin.dart';
 
 class CategoryDayView<T extends Object> extends StatelessWidget implements CalendarDayView<T> {
   const CategoryDayView({
@@ -74,7 +76,7 @@ class CategoryOverflowDayView<T extends Object> extends StatelessWidget implemen
   }
 }
 
-class _CategoryTableView<T extends Object> extends StatelessWidget {
+class _CategoryTableView<T extends Object> extends StatefulWidget {
   const _CategoryTableView({
     super.key,
     this.controller,
@@ -97,98 +99,124 @@ class _CategoryTableView<T extends Object> extends StatelessWidget {
   final bool overflow;
 
   @override
+  State<_CategoryTableView<T>> createState() => _CategoryTableViewState<T>();
+}
+
+class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView<T>> with CurrentTimeMixin<_CategoryTableView<T>> {
+  CategoryDavViewConfig get config => widget.config;
+
+  @override
+  DavViewConfig get dayViewConfig => widget.config;
+
+  @override
+  ScrollController? get userScrollController => widget.controller?.verticalScrollController;
+
+  bool get _headerPinned => widget.overflow || config.freezeCategoryTitleRow;
+
+  @override
+  double get scrollLeadingOffset => _headerPinned ? 0 : config.rowHeight;
+
+  @override
+  void initState() {
+    super.initState();
+    initCurrentTime();
+  }
+
+  @override
+  void didUpdateWidget(covariant _CategoryTableView<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    updateCurrentTime(oldWidget.config);
+  }
+
+  @override
+  void dispose() {
+    disposeCurrentTime();
+    super.dispose();
+  }
+
+  BorderSide get _columnBorder => BorderSide(
+        color: config.verticalDivider?.color ?? config.decoration.dividerColor ?? Colors.grey,
+        width: config.verticalDivider?.thickness ?? 1,
+      );
+
+  BorderSide get _rowBorder => BorderSide(
+        color: config.horizontalDivider?.color ?? config.decoration.dividerColor ?? Colors.grey,
+        width: config.horizontalDivider?.thickness ?? 1,
+      );
+
+  SpanDecoration _spanDecoration(BorderSide side, bool isFirst, {Color? color}) => SpanDecoration(
+        color: color,
+        border: SpanBorder(trailing: side, leading: isFirst ? side : BorderSide.none),
+      );
+
+  Color? _rowColor(int rowIndex) {
+    if (rowIndex == 0) return null;
+    return (rowIndex - 1).isEven ? config.evenRowColor : config.oddRowColor;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final eventPartLength = MediaQuery.sizeOf(context).width - config.decoration.timeColumnWidth;
-    final columnWidth = config.allowHorizontalScroll ? eventPartLength / config.columnsPerPage : eventPartLength / (overflow ? categories.length : config.columnsPerPage);
-
-    controller?.calibrate(
-      columnWidth,
-      config.columnsPerPage,
-    );
-
-    final tableView = TableView.builder(
-      columnCount: categories.length + 1,
-      rowCount: config.timeList.length + 1,
-      pinnedColumnCount: 1,
-      pinnedRowCount: overflow ? 1 : (config.freezeCategoryTitleRow ? 1 : 0),
-      verticalDetails: ScrollableDetails(
-        direction: AxisDirection.down,
-        physics: const ClampingScrollPhysics(),
-        controller: controller?.verticalScrollController,
-      ),
-      horizontalDetails: ScrollableDetails(
-        direction: AxisDirection.right,
-        physics: const ClampingScrollPhysics(),
-        controller: controller?.horizontalScrollController,
-      ),
-      columnBuilder: (int index) {
-        return TableSpan(
-          foregroundDecoration: overflow
-              ? null
-              : SpanDecoration(
-                  border: SpanBorder(
-                    trailing: const BorderSide(color: Colors.grey, width: 1),
-                    leading: index != 0 ? BorderSide.none : const BorderSide(color: Colors.grey, width: 1),
-                  ),
-                ),
-          backgroundDecoration: overflow
-              ? SpanDecoration(
-                  border: SpanBorder(
-                    trailing: const BorderSide(color: Colors.grey, width: 1),
-                    leading: index != 0 ? BorderSide.none : const BorderSide(color: Colors.grey, width: 1),
-                  ),
-                )
-              : null,
-          extent: FixedTableSpanExtent(index == 0 ? config.decoration.timeColumnWidth : columnWidth),
-        );
-      },
-      rowBuilder: (rowIndex) {
-        return TableSpan(
-          foregroundDecoration: overflow
-              ? null
-              : SpanDecoration(
-                  border: SpanBorder(
-                    trailing: const BorderSide(color: Colors.grey, width: 1),
-                    leading: rowIndex != 0 ? BorderSide.none : const BorderSide(color: Colors.grey, width: 1),
-                  ),
-                ),
-          backgroundDecoration: overflow
-              ? SpanDecoration(
-                  border: SpanBorder(
-                    trailing: const BorderSide(color: Colors.grey, width: 1),
-                    leading: rowIndex != 0 ? BorderSide.none : const BorderSide(color: Colors.grey, width: 1),
-                  ),
-                )
-              : null,
-          extent: FixedTableSpanExtent(config.rowHeight),
-        );
-      },
-      cellBuilder: (BuildContext context, TableVicinity vicinity) {
-        final rowIndex = vicinity.yIndex;
-        final columnIndex = vicinity.xIndex;
-
-        if (rowIndex == 0 && columnIndex == 0) {
-          return _buildLogo(context);
-        }
-
-        if (rowIndex == 0 && columnIndex > 0) {
-          return _buildCategoryTitle(context, categories[columnIndex - 1]);
-        }
-
-        if (columnIndex == 0) {
-          return _buildTimeLabelColumn(context, rowIndex);
-        }
-
-        return _buildEventCell(
-          context: context,
-          rowIndex: rowIndex,
-          columnIndex: columnIndex,
-          tileWidth: columnWidth,
-        );
-      },
-    );
-
     final decoration = config.decoration;
+    final timeList = config.timeList;
+    final physics = config.physics ?? const ClampingScrollPhysics();
+
+    final tableView = LayoutBuilder(builder: (context, constraints) {
+      final eventPartLength = constraints.maxWidth - decoration.timeColumnWidth;
+      final visibleColumns = config.allowHorizontalScroll ? config.columnsPerPage : widget.categories.length;
+      final columnWidth = eventPartLength / (visibleColumns < 1 ? 1 : visibleColumns);
+
+      widget.controller?.calibrate(columnWidth, config.columnsPerPage);
+
+      return TableView.builder(
+        columnCount: widget.categories.length + 1,
+        rowCount: timeList.length + 1,
+        pinnedColumnCount: 1,
+        pinnedRowCount: _headerPinned ? 1 : 0,
+        verticalDetails: ScrollableDetails(
+          direction: AxisDirection.down,
+          physics: physics,
+          controller: effectiveScrollController,
+        ),
+        horizontalDetails: ScrollableDetails(
+          direction: AxisDirection.right,
+          physics: physics,
+          controller: widget.controller?.horizontalScrollController,
+        ),
+        columnBuilder: (int index) {
+          final spanDecoration = _spanDecoration(_columnBorder, index == 0);
+          return TableSpan(
+            foregroundDecoration: widget.overflow ? null : spanDecoration,
+            backgroundDecoration: widget.overflow ? spanDecoration : null,
+            extent: FixedTableSpanExtent(index == 0 ? decoration.timeColumnWidth : columnWidth),
+          );
+        },
+        rowBuilder: (rowIndex) {
+          final rowColor = _rowColor(rowIndex);
+          final border = _spanDecoration(_rowBorder, rowIndex == 0);
+          return TableSpan(
+            foregroundDecoration: widget.overflow ? null : border,
+            backgroundDecoration: widget.overflow ? _spanDecoration(_rowBorder, rowIndex == 0, color: rowColor) : (rowColor == null ? null : SpanDecoration(color: rowColor)),
+            extent: FixedTableSpanExtent(config.rowHeight),
+          );
+        },
+        cellBuilder: (BuildContext context, TableVicinity vicinity) {
+          final rowIndex = vicinity.yIndex;
+          final columnIndex = vicinity.xIndex;
+
+          if (rowIndex == 0 && columnIndex == 0) return _buildLogo(context);
+          if (rowIndex == 0) return _buildCategoryTitle(context, widget.categories[columnIndex - 1]);
+          if (columnIndex == 0) return _buildTimeLabelColumn(context, rowIndex);
+
+          return _buildEventCell(
+            context: context,
+            rowIndex: rowIndex,
+            columnIndex: columnIndex,
+            tileWidth: columnWidth,
+          );
+        },
+      );
+    });
+
     if (decoration.header == null && decoration.footer == null) {
       return tableView;
     }
@@ -210,7 +238,7 @@ class _CategoryTableView<T extends Object> extends StatelessWidget {
             fit: BoxFit.fitWidth,
             child: Text(
               config.time12 ? time.hourDisplay12 : time.hourDisplay24,
-              style: config.decoration.timeTextStyle,
+              style: config.decoration.effectiveTimeTextStyle,
               maxLines: 1,
             ),
           ),
@@ -227,7 +255,9 @@ class _CategoryTableView<T extends Object> extends StatelessWidget {
 
   TableViewCell _buildCategoryTitle(BuildContext context, EventCategory category) {
     return TableViewCell(
-      child: Center(
+      child: Container(
+        decoration: config.headerDecoration,
+        alignment: Alignment.center,
         child: Text(
           category.name,
           style: config.categoryTitleTextStyle ?? const TextStyle(fontWeight: FontWeight.bold),
@@ -242,106 +272,110 @@ class _CategoryTableView<T extends Object> extends StatelessWidget {
     required int columnIndex,
     required double tileWidth,
   }) {
-    final time = config.timeList.elementAt(rowIndex - 1);
-    final category = categories.elementAt(columnIndex - 1);
-    final cellEvents = List<CategorizedDayEvent<T>>.from(
-      events.where((event) => event.startInThisGap(time, config.timeGap) && event.categoryId == category.id),
-    );
+    final time = config.timeList[rowIndex - 1];
+    final category = widget.categories[columnIndex - 1];
+    final cellEvents = widget.events.where((event) => event.startInThisGap(time, config.timeGap) && event.categoryId == category.id).toList();
 
+    final Widget child;
     if (cellEvents.isEmpty) {
-      return _buildEmptyCell(context, category, time, tileWidth);
-    }
-
-    if (overflow) {
-      return _buildOverflowEventCell(cellEvents, category, time, tileWidth);
-    }
-
-    if (config.showAllEventsInCell && cellEvents.length > 1) {
-      return _buildMultiEventCell(cellEvents, category, time, tileWidth);
-    }
-
-    final cellEvent = cellEvents.first;
-    return TableViewCell(
-      child: Container(
+      child = _buildEmptyCell(context, category, time, tileWidth);
+    } else if (widget.overflow) {
+      child = _buildOverflowEventCell(cellEvents, category, time, tileWidth);
+    } else if (config.showAllEventsInCell && cellEvents.length > 1) {
+      child = _buildMultiEventCell(cellEvents, category, time, tileWidth);
+    } else {
+      child = Container(
         constraints: BoxConstraints(
           minWidth: tileWidth,
           maxWidth: tileWidth,
           minHeight: config.rowHeight,
           maxHeight: config.rowHeight,
         ),
-        child: eventBuilder(
+        child: widget.eventBuilder(
           BoxConstraints(maxWidth: tileWidth, maxHeight: config.rowHeight),
           category,
           time,
-          cellEvent,
-        ),
-      ),
-    );
-  }
-
-  TableViewCell _buildEmptyCell(BuildContext context, EventCategory category, DateTime time, double tileWidth) {
-    if (emptyTileBuilder != null) {
-      return TableViewCell(
-        child: emptyTileBuilder!(
-          BoxConstraints(maxWidth: tileWidth, maxHeight: config.rowHeight),
-          category,
-          time,
+          cellEvents.first,
         ),
       );
     }
-    return TableViewCell(
-      child: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onTap: onTimeTap == null ? null : () => onTimeTap!(category, time),
-        child: SizedBox(
-          width: tileWidth,
-          height: config.rowHeight,
-        ),
-      ),
-    );
-  }
 
-  TableViewCell _buildOverflowEventCell(List<CategorizedDayEvent<T>> cellEvents, EventCategory category, DateTime time, double tileWidth) {
-    final cellEvent = cellEvents.first;
-    final constraints = BoxConstraints(
-      maxHeight: cellEvent.durationInMins * config.heightPerMin,
-      maxWidth: tileWidth,
-    );
-    final top = cellEvent.start.minute * config.heightPerMin;
+    if (!isCurrentTimeLineVisible || !currentTime.inTheGap(time, config.timeGap)) {
+      return TableViewCell(child: child);
+    }
 
+    final top = currentTime.minuteFrom(time) * config.heightPerMin;
     return TableViewCell(
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned(
-            top: top,
-            left: 0,
-            child: Container(
-              constraints: constraints,
-              child: eventBuilder(constraints, category, time, cellEvent),
-            ),
-          ),
+          Positioned.fill(child: child),
+          config.decoration.currentTimeLine?.call(top, tileWidth) ??
+              CurrentTimeLineWidget(
+                top: top,
+                width: tileWidth,
+                color: config.decoration.currentTimeLineColor,
+                showDot: columnIndex == 1,
+              ),
         ],
       ),
     );
   }
 
-  TableViewCell _buildMultiEventCell(List<CategorizedDayEvent<T>> cellEvents, EventCategory category, DateTime time, double tileWidth) {
-    final perEventWidth = tileWidth / cellEvents.length;
-    return TableViewCell(
-      child: Row(
-        children: cellEvents.map((event) {
-          final constraints = BoxConstraints(
-            maxWidth: perEventWidth,
-            maxHeight: config.rowHeight,
-          );
-          return SizedBox(
-            width: perEventWidth,
+  Widget _buildEmptyCell(BuildContext context, EventCategory category, DateTime time, double tileWidth) {
+    final cellConstraints = BoxConstraints(maxWidth: tileWidth, maxHeight: config.rowHeight);
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: widget.onTimeTap == null ? null : () => widget.onTimeTap!(category, time),
+      child: widget.emptyTileBuilder?.call(cellConstraints, category, time) ??
+          SizedBox(
+            width: tileWidth,
             height: config.rowHeight,
-            child: eventBuilder(constraints, category, time, event),
-          );
-        }).toList(),
-      ),
+          ),
+    );
+  }
+
+  Widget _buildOverflowEventCell(List<CategorizedDayEvent<T>> cellEvents, EventCategory category, DateTime time, double tileWidth) {
+    final shown = config.showAllEventsInCell ? cellEvents : [cellEvents.first];
+    final width = tileWidth / shown.length;
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        for (var i = 0; i < shown.length; i++)
+          Builder(builder: (context) {
+            final event = shown[i];
+            final constraints = BoxConstraints(
+              maxHeight: event.durationInMins * config.heightPerMin,
+              maxWidth: width,
+            );
+            return Positioned(
+              top: event.start.minuteFrom(time) * config.heightPerMin,
+              left: i * width,
+              child: Container(
+                constraints: constraints,
+                child: widget.eventBuilder(constraints, category, time, event),
+              ),
+            );
+          }),
+      ],
+    );
+  }
+
+  Widget _buildMultiEventCell(List<CategorizedDayEvent<T>> cellEvents, EventCategory category, DateTime time, double tileWidth) {
+    final perEventWidth = tileWidth / cellEvents.length;
+    return Row(
+      children: cellEvents.map((event) {
+        final constraints = BoxConstraints(
+          maxWidth: perEventWidth,
+          maxHeight: config.rowHeight,
+        );
+        return SizedBox(
+          width: perEventWidth,
+          height: config.rowHeight,
+          child: widget.eventBuilder(constraints, category, time, event),
+        );
+      }).toList(),
     );
   }
 }

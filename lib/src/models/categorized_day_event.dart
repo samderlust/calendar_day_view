@@ -28,11 +28,36 @@ class CategorizedDayEvent<T extends Object> extends DayEvent<T> {
     super.name,
   });
 
+  /// Returns a copy of this event with the given fields replaced.
+  ///
+  /// Unlike [DayEvent.copyWith], the result keeps its [categoryId] (or uses
+  /// the new one when given).
+  @override
+  CategorizedDayEvent<T> copyWith({
+    T? value,
+    DateTime? start,
+    DateTime? end,
+    String? name,
+    String? categoryId,
+  }) {
+    return CategorizedDayEvent<T>(
+      categoryId: categoryId ?? this.categoryId,
+      value: value ?? this.value,
+      start: start ?? this.start,
+      end: end ?? this.end,
+      name: name ?? this.name,
+    );
+  }
+
+  @override
+  String toString() => 'CategorizedDayEvent(categoryId: $categoryId, value: $value, start: $start, end: $end, name: $name)';
+
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is CategorizedDayEvent &&
+    return other.runtimeType == runtimeType &&
+        other is CategorizedDayEvent<T> &&
         other.categoryId == categoryId &&
         other.value == value &&
         other.start == start &&

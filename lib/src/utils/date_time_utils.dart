@@ -1,11 +1,13 @@
+/// Returns the start time of every row between [start] and [end], spaced
+/// [timeGap] minutes apart.
+///
+/// A row is included when it starts before [end], so a partial last row is
+/// kept: `07:00 → 18:59` with a 60 minute gap yields `07:00 … 18:00`.
 List<DateTime> getTimeList(DateTime start, DateTime end, int timeGap) {
-  final duration = end.difference(start).inMinutes;
-
-  final timeCount = duration ~/ timeGap;
-
-  var tempTime = start;
+  assert(timeGap > 0, 'timeGap must be greater than 0');
   final List<DateTime> list = [];
-  for (var i = 0; i < timeCount; i++) {
+  var tempTime = start;
+  while (tempTime.isBefore(end)) {
     list.add(tempTime);
     tempTime = tempTime.add(Duration(minutes: timeGap));
   }

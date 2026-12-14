@@ -1,3 +1,39 @@
+## 6.1.0
+
+Bug-fix and polish release. No breaking changes.
+
+### Bug fixes
+
+- fix the last time row being dropped: `timeList` now keeps a partial last row, so the default `07:00 → 18:59` range shows the 18:00 row (events in that hour were drawn below the grid and could not be scrolled to)
+- fix in-row view rendering an event in two rows and placing events that start mid-gap in the next row; rows now hold events that start in `[row, row + timeGap)`
+- fix in-row current time line: worked only when the gap stayed inside one hour, and was drawn on dates other than today
+- fix `CategoryOverflowDayView` placing events at `start.minute` instead of their offset from the row start (wrong for any `timeGap` other than 60)
+- fix category views without horizontal scroll: the non-overflow view divided the width by `columnsPerPage`, pushing extra categories off screen
+- fix `CategoryDavViewConfig` fields that had no effect: `evenRowColor`, `oddRowColor`, `verticalDivider`, `horizontalDivider`, `showCurrentTimeLine`; `headerDecoration` now also applies to the category title cells
+- fix category cells built with `emptyTileBuilder` not firing `onTimeTap`
+- fix `OverFlowDayViewConfig.moreOnRowButton` being ignored
+- fix overflow processing: the first event was not checked against `startOfDay`/`endOfDay`, and `cropBottomEvents` was not applied when a new row started
+- fix the default current time line using a hardcoded offset: it now starts at the event column for `timeColumnPosition` left, right and none
+- fix the current time line not ticking when `showCurrentTimeLine` is turned on after the first build; ticks now land on the minute boundary
+- fix `decoration.timeTextColor` only working in the overflow view
+- fix in-row `onTimeTap` reporting the row start instead of the tapped time rounded to 5 minutes; empty space in a row is now tappable
+- fix event-only view merging events from different days that share an hour and minute
+- fix `CategoryDayViewController.dispose()` disposing scroll controllers owned by the caller; tab navigation is clamped to the scroll range
+- fix `CategorizedDayEvent.copyWith` returning a plain `DayEvent` (losing `categoryId`)
+- fix `DayEvent.compare` never returning 0, and `DayEvent ==` being asymmetric with `CategorizedDayEvent`
+
+### Improvements
+
+- overflow, multi-column and category views size from their parent (`LayoutBuilder`) instead of `MediaQuery` screen width
+- category views support `scrollToCurrentTime` and `physics`
+- `showAllEventsInCell` also applies to `CategoryOverflowDayView`
+- `InRowDayViewConfig` constructor is now `const`
+- `OnTimeTap` and `CategoryDayViewTileTap` now declare a `void` return type
+- shared internal current-time and time-row logic across views (less duplicated code)
+- `OverflowTimeRowWidget` is deprecated (internal widget, removed in 7.0.0)
+- README: refreshed badges (pub likes/points, flutter_lints style, new Buy Me a Coffee badge) and corrected v6.0.0 notes
+- add regression tests for all fixes above
+
 ## 6.0.0
 
 ### New day view
