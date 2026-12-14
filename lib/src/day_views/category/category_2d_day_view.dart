@@ -4,6 +4,7 @@ import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 import '../../../calendar_day_view.dart';
 import '../../extensions/date_time_extension.dart';
 import '../../widgets/current_time_line_widget.dart';
+import '../../widgets/time_row_parts.dart';
 import '../current_time_mixin.dart';
 
 class CategoryDayView<T extends Object> extends StatelessWidget implements CalendarDayView<T> {
@@ -251,7 +252,7 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
           FittedBox(
             fit: BoxFit.fitWidth,
             child: Text(
-              config.time12 ? time.hourDisplay12 : time.hourDisplay24,
+              formatTimeLabel(context, time, config.time12),
               style: config.decoration.effectiveTimeTextStyle,
               maxLines: 1,
             ),

@@ -61,7 +61,7 @@ class DayViewDecoration {
 
   const DayViewDecoration({
     this.timeColumnWidth = 70,
-    this.timeColumnPosition = TimeColumnPosition.left,
+    this.timeColumnPosition = TimeColumnPosition.start,
     this.timeTextStyle,
     this.timeTextColor,
     this.dividerColor,
@@ -77,6 +77,14 @@ class DayViewDecoration {
   /// Text style used by the default time label: [timeTextStyle], or a style
   /// built from [timeTextColor] when no style is given.
   TextStyle? get effectiveTimeTextStyle => timeTextStyle ?? (timeTextColor == null ? null : TextStyle(color: timeTextColor));
+
+  /// Physical side of the time column for [direction]: [TimeColumnPosition.left],
+  /// [TimeColumnPosition.right] or [TimeColumnPosition.none].
+  TimeColumnPosition resolveTimeColumnPosition(TextDirection direction) => switch (timeColumnPosition) {
+        TimeColumnPosition.start => direction == TextDirection.ltr ? TimeColumnPosition.left : TimeColumnPosition.right,
+        TimeColumnPosition.end => direction == TextDirection.ltr ? TimeColumnPosition.right : TimeColumnPosition.left,
+        final position => position,
+      };
 
   /// Effective time column width — 0 when [timeColumnPosition] is [TimeColumnPosition.none]
   double get effectiveTimeColumnWidth => timeColumnPosition == TimeColumnPosition.none ? 0 : timeColumnWidth;

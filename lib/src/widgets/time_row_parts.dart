@@ -12,6 +12,18 @@ DateTime roundedTapTime(DateTime rowTime, double dy, DayViewConfig config) {
   return rowTime.add(Duration(minutes: roundedMinute));
 }
 
+/// Default time label text. Uses [DayViewConfig.time12] when set, otherwise
+/// the app locale and the device's 24-hour setting.
+String formatTimeLabel(BuildContext context, DateTime time, bool? time12) {
+  if (time12 != null) return time12 ? time.hourDisplay12 : time.hourDisplay24;
+  final localizations = Localizations.of<MaterialLocalizations>(context, MaterialLocalizations);
+  if (localizations == null) return time.hourDisplay12;
+  return localizations.formatTimeOfDay(
+    TimeOfDay.fromDateTime(time),
+    alwaysUse24HourFormat: MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false,
+  );
+}
+
 /// The user's [DayViewDecoration.timeLabel] or the default text label.
 Widget buildTimeLabelContent(BuildContext context, DayViewConfig config, DateTime time) {
   final decoration = config.decoration;
@@ -19,7 +31,7 @@ Widget buildTimeLabelContent(BuildContext context, DayViewConfig config, DateTim
       FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
-          config.time12 ? time.hourDisplay12 : time.hourDisplay24,
+          formatTimeLabel(context, time, config.time12),
           style: decoration.effectiveTimeTextStyle,
           maxLines: 1,
         ),
@@ -34,12 +46,13 @@ Widget buildTimeRowDivider(BuildContext context, DayViewConfig config, DateTime 
     return decoration.divider!(context, time) ?? const SizedBox.shrink();
   }
   final indent = decoration.effectiveTimeColumnWidth + 3;
+  final position = decoration.resolveTimeColumnPosition(Directionality.of(context));
   return Divider(
     color: decoration.dividerColor ?? Colors.amber,
     height: 0,
     thickness: thickness ?? (time.minute == 0 ? 1 : .5),
-    indent: decoration.timeColumnPosition == TimeColumnPosition.left ? indent : 0,
-    endIndent: decoration.timeColumnPosition == TimeColumnPosition.right ? indent : 0,
+    indent: position == TimeColumnPosition.left ? indent : 0,
+    endIndent: position == TimeColumnPosition.right ? indent : 0,
   );
 }
 
@@ -72,6 +85,7 @@ class TimeGridRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final decoration = config.decoration;
     final background = buildRowBackground(context, config, time, viewWidth);
+    final position = decoration.resolveTimeColumnPosition(Directionality.of(context));
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: onTimeTap == null ? null : (details) => onTimeTap!(roundedTapTime(time, details.localPosition.dy, config)),
@@ -83,11 +97,11 @@ class TimeGridRow extends StatelessWidget {
           children: [
             if (background != null) background,
             buildTimeRowDivider(context, config, time),
-            if (decoration.timeColumnPosition != TimeColumnPosition.none)
+            if (position != TimeColumnPosition.none)
               Positioned(
                 top: -20,
-                left: decoration.timeColumnPosition == TimeColumnPosition.left ? 0 : null,
-                right: decoration.timeColumnPosition == TimeColumnPosition.right ? 0 : null,
+                left: position == TimeColumnPosition.left ? 0 : null,
+                right: position == TimeColumnPosition.right ? 0 : null,
                 child: SizedBox(
                   height: 40,
                   width: decoration.timeColumnWidth,

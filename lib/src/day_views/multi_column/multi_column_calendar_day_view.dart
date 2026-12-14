@@ -130,7 +130,7 @@ class _MultiColumnCalendarDayViewState<T extends Object> extends State<MultiColu
               final viewWidth = constraints.maxWidth;
               final effectiveTimeColumnWidth = decoration.effectiveTimeColumnWidth;
               final eventColumnWidth = viewWidth - effectiveTimeColumnWidth;
-              final eventColumnLeft = decoration.timeColumnPosition == TimeColumnPosition.left ? effectiveTimeColumnWidth : 0.0;
+              final eventColumnLeft = decoration.resolveTimeColumnPosition(Directionality.of(context)) == TimeColumnPosition.left ? effectiveTimeColumnWidth : 0.0;
 
               return SingleChildScrollView(
                 primary: widget.config.primary,

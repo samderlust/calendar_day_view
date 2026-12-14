@@ -33,8 +33,12 @@ abstract class DayViewConfig {
   /// The row height is `heightPerMin * timeGap`.
   final int timeGap;
 
-  /// Whether time labels are formatted in 12-hour mode. Defaults to true.
-  final bool time12;
+  /// Whether time labels use 12-hour (`07:00 AM`) or 24-hour (`07:00`) text.
+  ///
+  /// Defaults to null: labels follow the app locale and the device's 24-hour
+  /// setting ([MaterialLocalizations.formatTimeOfDay] and
+  /// [MediaQueryData.alwaysUse24HourFormat]).
+  final bool? time12;
 
   /// Vertical pixels rendered per minute.
   ///
@@ -80,7 +84,7 @@ abstract class DayViewConfig {
     this.endOfDay = const TimeOfDay(hour: 18, minute: 59),
     required this.currentDate,
     this.timeGap = 60,
-    this.time12 = true,
+    this.time12,
     this.heightPerMin = 1,
     this.showCurrentTimeLine = true,
     this.primary,

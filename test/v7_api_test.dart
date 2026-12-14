@@ -125,4 +125,59 @@ void main() {
       expect(seen['open'], 60);
     });
   });
+
+  group('time labels and text direction', () {
+    final day = DateTime(2026, 1, 1);
+
+    Widget overflow({bool? time12, bool use24 = false, TextDirection dir = TextDirection.ltr}) => MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(size: const Size(400, 800), alwaysUse24HourFormat: use24),
+            child: Directionality(
+              textDirection: dir,
+              child: Scaffold(
+                body: CalendarDayView.overflow<String>(
+                  events: const [],
+                  itemBuilder: (context, constraints, index, event) => const SizedBox(),
+                  config: OverFlowDayViewConfig(currentDate: day, time12: time12, showCurrentTimeLine: false),
+                ),
+              ),
+            ),
+          ),
+        );
+
+    testWidgets('default labels follow the locale', (tester) async {
+      await tester.pumpWidget(overflow());
+      expect(find.text('7:00 AM'), findsOneWidget);
+    });
+
+    testWidgets('default labels follow the 24-hour setting', (tester) async {
+      await tester.pumpWidget(overflow(use24: true));
+      expect(find.text('07:00'), findsOneWidget);
+    });
+
+    testWidgets('explicit time12 keeps the fixed format', (tester) async {
+      await tester.pumpWidget(overflow(time12: true));
+      expect(find.text('07:00 AM'), findsOneWidget);
+      await tester.pumpWidget(overflow(time12: false));
+      expect(find.text('07:00'), findsOneWidget);
+    });
+
+    testWidgets('start position puts the time column on the right in RTL', (tester) async {
+      await tester.pumpWidget(overflow(time12: false));
+      final ltrX = tester.getCenter(find.text('07:00')).dx;
+      await tester.pumpWidget(overflow(time12: false, dir: TextDirection.rtl));
+      final rtlX = tester.getCenter(find.text('07:00')).dx;
+      expect(ltrX, lessThan(200));
+      expect(rtlX, greaterThan(200));
+    });
+
+    test('resolveTimeColumnPosition maps start/end to physical sides', () {
+      const start = DayViewDecoration();
+      const end = DayViewDecoration(timeColumnPosition: TimeColumnPosition.end);
+      expect(start.resolveTimeColumnPosition(TextDirection.ltr), TimeColumnPosition.left);
+      expect(start.resolveTimeColumnPosition(TextDirection.rtl), TimeColumnPosition.right);
+      expect(end.resolveTimeColumnPosition(TextDirection.rtl), TimeColumnPosition.left);
+      expect(const DayViewDecoration(timeColumnPosition: TimeColumnPosition.left).resolveTimeColumnPosition(TextDirection.rtl), TimeColumnPosition.left);
+    });
+  });
 }

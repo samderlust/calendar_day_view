@@ -147,17 +147,18 @@ class InRowEventRowWidget<T extends Object> extends StatelessWidget {
           if (background != null) background,
           buildTimeRowDivider(context, config, time),
           Row(
+            textDirection: TextDirection.ltr,
             mainAxisSize: MainAxisSize.max,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: _buildRowChildren(context),
           ),
-          if (config.showCurrentTimeLine && currentTime.inTheGap(time, config.timeGap)) _buildCurrentTimeLine(),
+          if (config.showCurrentTimeLine && currentTime.inTheGap(time, config.timeGap)) _buildCurrentTimeLine(context),
         ],
       ),
     );
   }
 
-  Widget _buildCurrentTimeLine() {
+  Widget _buildCurrentTimeLine(BuildContext context) {
     final top = currentTime.minuteFrom(time) * config.heightPerMin;
     final decoration = config.decoration;
     if (decoration.currentTimeLine != null) {
@@ -166,7 +167,7 @@ class InRowEventRowWidget<T extends Object> extends StatelessWidget {
     final timeColumnWidth = decoration.effectiveTimeColumnWidth;
     return CurrentTimeLineWidget(
       top: top,
-      left: decoration.timeColumnPosition == TimeColumnPosition.left ? timeColumnWidth : 0,
+      left: decoration.resolveTimeColumnPosition(Directionality.of(context)) == TimeColumnPosition.left ? timeColumnWidth : 0,
       width: viewWidth - timeColumnWidth,
       color: decoration.currentTimeLineColor,
     );
@@ -219,13 +220,11 @@ class InRowEventRowWidget<T extends Object> extends StatelessWidget {
 
   List<Widget> _buildRowChildren(BuildContext context) {
     final eventsArea = _buildEventsArea(context);
-    switch (config.decoration.timeColumnPosition) {
-      case TimeColumnPosition.left:
-        return [_buildTimeLabel(context), eventsArea];
-      case TimeColumnPosition.right:
-        return [eventsArea, _buildTimeLabel(context)];
-      case TimeColumnPosition.none:
-        return [eventsArea];
-    }
+    // Children are in physical order; the Row is laid out left to right.
+    return switch (config.decoration.resolveTimeColumnPosition(Directionality.of(context))) {
+      TimeColumnPosition.left => [_buildTimeLabel(context), eventsArea],
+      TimeColumnPosition.right => [eventsArea, _buildTimeLabel(context)],
+      _ => [eventsArea],
+    };
   }
 }

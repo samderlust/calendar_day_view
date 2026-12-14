@@ -73,10 +73,16 @@ typedef CategoryDayViewTileTap<T extends Object> = void Function(
 /// multi-column, in-row, and event-only views. The category views always
 /// keep the time column pinned on the left regardless of this value.
 enum TimeColumnPosition {
-  /// Time column on the left (default).
+  /// Time column on the leading side: left in LTR, right in RTL (default).
+  start,
+
+  /// Time column on the trailing side: right in LTR, left in RTL.
+  end,
+
+  /// Time column on the left, whatever the text direction.
   left,
 
-  /// Time column on the right.
+  /// Time column on the right, whatever the text direction.
   right,
 
   /// No time column — labels are hidden and events take the full width.
