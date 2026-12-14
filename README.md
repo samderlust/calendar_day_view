@@ -83,7 +83,7 @@ For new features, bug fixes and full release notes, see the [Changelog](CHANGELO
 
 ## 📱 Live Demo
 
-Check out the live demo at: [https://samderlust.github.io/calendardayview](https://samderlust.github.io/calendardayview)
+Check out the live demo at: [samderlust.github.io/calendar_day_view](https://samderlust.github.io/calendar_day_view/)
 
 ## ✨ Features
 
