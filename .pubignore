@@ -1,0 +1,46 @@
+# Files excluded from the package published to pub.dev.
+# Note: when .pubignore exists, pub ignores .gitignore in this directory,
+# so the .gitignore rules are repeated here.
+
+# --- from .gitignore ---
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+/pubspec.lock
+**/doc/api/
+.dart_tool/
+.packages
+build/
+
+# --- repo / tooling only ---
+.claude/
+.github/
+CLAUDE.md
+TODO.md
+plan/
+doc/
+
+# --- example: keep lib/ and pubspec.yaml for the pub.dev Example tab ---
+example/android/
+example/ios/
+example/linux/
+example/macos/
+example/windows/
+example/web/
+example/test/
+example/build/
+example/.dart_tool/
+example/pubspec.lock
+example/.metadata
