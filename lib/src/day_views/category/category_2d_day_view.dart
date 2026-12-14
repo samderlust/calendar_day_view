@@ -154,10 +154,21 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
     return (rowIndex - 1).isEven ? config.evenRowColor : config.oddRowColor;
   }
 
+  late _CellLayout<T> _rowSpans;
+
   @override
   Widget build(BuildContext context) {
     final decoration = config.decoration;
     final timeList = config.timeList;
+    _rowSpans = _CellLayout<T>.compute(
+      events: widget.events,
+      categories: widget.categories,
+      timeList: timeList,
+      timeGap: config.timeGap,
+      spanRows: config.spanEventsAcrossRows && !widget.overflow,
+      showAllEventsInCell: config.showAllEventsInCell,
+      defaultEventDuration: config.defaultEventDuration,
+    );
     final physics = config.physics ?? const ClampingScrollPhysics();
 
     final tableView = LayoutBuilder(builder: (context, constraints) {
@@ -207,9 +218,12 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
           if (rowIndex == 0) return _buildCategoryTitle(context, widget.categories[columnIndex - 1]);
           if (columnIndex == 0) return _buildTimeLabelColumn(context, rowIndex);
 
+          // A row covered by a merged cell must return the same cell as the
+          // row where the merge starts.
+          final startRow = _rowSpans.coveredBy[(columnIndex, rowIndex)] ?? rowIndex;
           return _buildEventCell(
             context: context,
-            rowIndex: rowIndex,
+            rowIndex: startRow,
             columnIndex: columnIndex,
             tileWidth: columnWidth,
           );
@@ -274,7 +288,9 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
   }) {
     final time = config.timeList[rowIndex - 1];
     final category = widget.categories[columnIndex - 1];
-    final cellEvents = widget.events.where((event) => event.startInThisGap(time, config.timeGap) && event.categoryId == category.id).toList();
+    final cellEvents = _rowSpans.eventsAt(columnIndex, rowIndex);
+    final span = _rowSpans.spanAt(columnIndex, rowIndex);
+    final cellHeight = config.rowHeight * span;
 
     final Widget child;
     if (cellEvents.isEmpty) {
@@ -282,18 +298,18 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
     } else if (widget.overflow) {
       child = _buildOverflowEventCell(cellEvents, category, time, tileWidth);
     } else if (config.showAllEventsInCell && cellEvents.length > 1) {
-      child = _buildMultiEventCell(context, cellEvents, category, time, tileWidth);
+      child = _buildMultiEventCell(context, cellEvents, category, time, tileWidth, cellHeight);
     } else {
       child = Container(
         constraints: BoxConstraints(
           minWidth: tileWidth,
           maxWidth: tileWidth,
-          minHeight: config.rowHeight,
-          maxHeight: config.rowHeight,
+          minHeight: cellHeight,
+          maxHeight: cellHeight,
         ),
         child: widget.eventBuilder(
           context,
-          BoxConstraints(maxWidth: tileWidth, maxHeight: config.rowHeight),
+          BoxConstraints(maxWidth: tileWidth, maxHeight: cellHeight),
           category,
           time,
           cellEvents.first,
@@ -301,12 +317,15 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
       );
     }
 
-    if (!isCurrentTimeLineVisible || !currentTime.inTheGap(time, config.timeGap)) {
-      return TableViewCell(child: child);
+    final merge = span > 1 ? (rowIndex, span) : null;
+    if (!isCurrentTimeLineVisible || !currentTime.inTheGap(time, config.timeGap * span)) {
+      return TableViewCell(rowMergeStart: merge?.$1, rowMergeSpan: merge?.$2, child: child);
     }
 
     final top = currentTime.minuteFrom(time) * config.heightPerMin;
     return TableViewCell(
+      rowMergeStart: merge?.$1,
+      rowMergeSpan: merge?.$2,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -363,20 +382,83 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
     );
   }
 
-  Widget _buildMultiEventCell(BuildContext context, List<CategorizedDayEvent<T>> cellEvents, EventCategory category, DateTime time, double tileWidth) {
+  Widget _buildMultiEventCell(BuildContext context, List<CategorizedDayEvent<T>> cellEvents, EventCategory category, DateTime time, double tileWidth, double cellHeight) {
     final perEventWidth = tileWidth / cellEvents.length;
     return Row(
       children: cellEvents.map((event) {
         final constraints = BoxConstraints(
           maxWidth: perEventWidth,
-          maxHeight: config.rowHeight,
+          maxHeight: cellHeight,
         );
         return SizedBox(
           width: perEventWidth,
-          height: config.rowHeight,
+          height: cellHeight,
           child: widget.eventBuilder(context, constraints, category, time, event),
         );
       }).toList(),
     );
+  }
+}
+
+/// Events per category cell, plus the row merges used when
+/// [CategoryDayViewConfig.spanEventsAcrossRows] is on.
+///
+/// Keys are `(columnIndex, rowIndex)` in table coordinates (both 1-based,
+/// row 0 and column 0 are the header and time label).
+class _CellLayout<T extends Object> {
+  _CellLayout._(this._events, this._spans, this.coveredBy);
+
+  final Map<(int, int), List<CategorizedDayEvent<T>>> _events;
+  final Map<(int, int), int> _spans;
+
+  /// Rows hidden under a merged cell, mapped to the row the merge starts at.
+  final Map<(int, int), int> coveredBy;
+
+  List<CategorizedDayEvent<T>> eventsAt(int column, int row) => _events[(column, row)] ?? const [];
+
+  int spanAt(int column, int row) => _spans[(column, row)] ?? 1;
+
+  factory _CellLayout.compute({
+    required List<CategorizedDayEvent<T>> events,
+    required List<EventCategory> categories,
+    required List<DateTime> timeList,
+    required int timeGap,
+    required bool spanRows,
+    required bool showAllEventsInCell,
+    required Duration defaultEventDuration,
+  }) {
+    final columnOf = {for (var i = 0; i < categories.length; i++) categories[i].id: i + 1};
+    final cells = <(int, int), List<CategorizedDayEvent<T>>>{};
+    for (final event in events) {
+      final column = columnOf[event.categoryId];
+      if (column == null) continue;
+      final rowIdx = timeList.indexWhere((time) => event.startInThisGap(time, timeGap));
+      if (rowIdx == -1) continue;
+      (cells[(column, rowIdx + 1)] ??= []).add(event);
+    }
+
+    final spans = <(int, int), int>{};
+    final coveredBy = <(int, int), int>{};
+    if (spanRows) {
+      final starts = cells.keys.toList()..sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
+      for (final (column, row) in starts) {
+        if (coveredBy.containsKey((column, row))) continue;
+        final cellEvents = cells[(column, row)]!;
+        final shown = showAllEventsInCell ? cellEvents : [cellEvents.first];
+        final end = shown.map((e) => e.endOr(defaultEventDuration)).reduce((a, b) => a.isAfter(b) ? a : b);
+
+        var last = row;
+        // Grow while the next row starts before the event ends and has no events of its own.
+        while (last < timeList.length && timeList[last].isBefore(end) && !cells.containsKey((column, last + 1))) {
+          last++;
+        }
+        if (last == row) continue;
+        spans[(column, row)] = last - row + 1;
+        for (var r = row + 1; r <= last; r++) {
+          coveredBy[(column, r)] = row;
+        }
+      }
+    }
+    return _CellLayout._(cells, spans, coveredBy);
   }
 }

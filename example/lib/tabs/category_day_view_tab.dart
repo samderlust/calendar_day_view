@@ -24,6 +24,7 @@ class CategoryDayViewTab extends HookWidget {
     final columnsPerPage = useState<int>(3);
     final allowHorizontalScroll = useState<bool>(false);
     final showAllEventsInCell = useState<bool>(false);
+    final spanEventsAcrossRows = useState<bool>(true);
     final freezeCategoryTitleRow = useState<bool>(true);
     final time12 = useState<bool>(true);
 
@@ -45,6 +46,7 @@ class CategoryDayViewTab extends HookWidget {
                 columnsPerPage: columnsPerPage.value,
                 allowHorizontalScroll: allowHorizontalScroll.value,
                 showAllEventsInCell: showAllEventsInCell.value,
+                spanEventsAcrossRows: spanEventsAcrossRows.value,
                 freezeCategoryTitleRow: freezeCategoryTitleRow.value,
               ),
               categories: categories,
@@ -104,6 +106,11 @@ class CategoryDayViewTab extends HookWidget {
               label: 'Show All Events In Cell',
               value: showAllEventsInCell.value,
               onChanged: (v) => setSheetState(() => showAllEventsInCell.value = v),
+            ),
+            SwitchSetting(
+              label: 'Span Events Across Rows',
+              value: spanEventsAcrossRows.value,
+              onChanged: (v) => setSheetState(() => spanEventsAcrossRows.value = v),
             ),
             SwitchSetting(
               label: 'Freeze Category Title Row',

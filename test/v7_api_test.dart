@@ -76,4 +76,53 @@ void main() {
     expect(() => CalendarDayView.overflow<String>(events: const [], config: OverFlowDayViewConfig(currentDate: start)), throwsArgumentError);
     expect(() => CalendarDayView.eventOnly<String>(events: const [], config: EventDayViewConfig(currentDate: start)), throwsArgumentError);
   });
+
+  group('category spanEventsAcrossRows (#20)', () {
+    DateTime at(int h, [int m = 0]) => DateTime(2026, 1, 1, h, m);
+    final categories = [EventCategory(id: 'a', name: 'A'), EventCategory(id: 'b', name: 'B')];
+
+    Future<Map<String, double>> heights(WidgetTester tester, List<CategorizedDayEvent<String>> events, {bool span = true}) async {
+      final seen = <String, double>{};
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: CalendarDayView.category<String>(
+            events: events,
+            categories: categories,
+            config: CategoryDayViewConfig(currentDate: at(0), heightPerMin: 1, showCurrentTimeLine: false, spanEventsAcrossRows: span),
+            itemBuilder: (context, constraints, category, time, event) {
+              seen[event.value] = constraints.maxHeight;
+              return Text(event.value);
+            },
+          ),
+        ),
+      ));
+      return seen;
+    }
+
+    testWidgets('event spans every row it lasts into', (tester) async {
+      final seen = await heights(tester, [CategorizedDayEvent(categoryId: 'a', value: 'long', start: at(9), end: at(11, 30))]);
+      expect(seen['long'], 180);
+    });
+
+    testWidgets('span stops before the next event in the same category only', (tester) async {
+      final seen = await heights(tester, [
+        CategorizedDayEvent(categoryId: 'a', value: 'long', start: at(9), end: at(12)),
+        CategorizedDayEvent(categoryId: 'a', value: 'next', start: at(10, 15), end: at(10, 45)),
+        CategorizedDayEvent(categoryId: 'b', value: 'other', start: at(9, 30), end: at(11)),
+      ]);
+      expect(seen['long'], 60);
+      expect(seen['next'], 60);
+      expect(seen['other'], 120);
+    });
+
+    testWidgets('off by default keeps one row per event', (tester) async {
+      final seen = await heights(tester, [CategorizedDayEvent(categoryId: 'a', value: 'long', start: at(9), end: at(11))], span: false);
+      expect(seen['long'], 60);
+    });
+
+    testWidgets('open-ended events use defaultEventDuration', (tester) async {
+      final seen = await heights(tester, [CategorizedDayEvent(categoryId: 'a', value: 'open', start: at(9))]);
+      expect(seen['open'], 60);
+    });
+  });
 }

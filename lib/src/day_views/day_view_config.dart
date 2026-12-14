@@ -168,6 +168,12 @@ final class CategoryDayViewConfig extends DayViewConfig {
   /// is shown. Applies to both [CategoryDayView] and [CategoryOverflowDayView].
   final bool showAllEventsInCell;
 
+  /// When true, [CategoryDayView] stretches an event over every row it lasts
+  /// into, stopping before the next row that has its own events in that
+  /// category. Has no effect on [CategoryOverflowDayView], which already
+  /// draws events at minute precision. Defaults to false.
+  final bool spanEventsAcrossRows;
+
   /// Creates a [CategoryDayViewConfig].
   const CategoryDayViewConfig({
     this.headerDecoration,
@@ -180,6 +186,7 @@ final class CategoryDayViewConfig extends DayViewConfig {
     this.columnsPerPage = 3,
     this.freezeCategoryTitleRow = true,
     this.showAllEventsInCell = false,
+    this.spanEventsAcrossRows = false,
     required super.currentDate,
     super.startOfDay,
     super.endOfDay,
