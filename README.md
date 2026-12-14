@@ -279,25 +279,25 @@ Captured from the [example app](example/lib/main.dart). Try it live at [samderlu
 
 ### Multi-Day View: drag and drop, all-day events, customizing panel
 
-![Multi-day week view](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/week.png)
+![Multi-day week view](https://samderlust.github.io/calendar_day_view/screenshots/week.png)
 
 ### On a phone: week, day (dark) and category views
 
-![Phone views](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/phones.png)
+![Phone views](https://samderlust.github.io/calendar_day_view/screenshots/phones.png)
 
 ### Day views
 
 | Multi-Column Day View | Overflow Day View |
 | --- | --- |
-| ![Multi-column day view](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/day.png) | ![Overflow day view](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/overflow.png) |
+| ![Multi-column day view](https://samderlust.github.io/calendar_day_view/screenshots/day.png) | ![Overflow day view](https://samderlust.github.io/calendar_day_view/screenshots/overflow.png) |
 
 | Category Day View | In Row Day View |
 | --- | --- |
-| ![Category day view](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/rooms.png) | ![In row day view](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/in_row.png) |
+| ![Category day view](https://samderlust.github.io/calendar_day_view/screenshots/rooms.png) | ![In row day view](https://samderlust.github.io/calendar_day_view/screenshots/in_row.png) |
 
 | Event Only Day View | Dark theme |
 | --- | --- |
-| ![Event only day view](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/agenda.png) | ![Dark week view](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/week_dark.png) |
+| ![Event only day view](https://samderlust.github.io/calendar_day_view/screenshots/agenda.png) | ![Dark week view](https://samderlust.github.io/calendar_day_view/screenshots/week_dark.png) |
 
 ## 🤝 Contributing
 

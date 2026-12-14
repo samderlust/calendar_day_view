@@ -36,6 +36,9 @@ jobs:
           flutter pub get
           flutter build web --release --base-href "${{ vars.PAGES_BASE_HREF || format('/{0}/', github.event.repository.name) }}"
 
+      - name: Add README screenshots
+        run: cp -r screenshots example/build/web/screenshots
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
