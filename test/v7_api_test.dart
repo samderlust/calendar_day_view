@@ -248,4 +248,51 @@ void main() {
       expect(seen?.maxHeight, 120);
     });
   });
+
+  group('semantics', () {
+    final day = DateTime(2026, 1, 1);
+
+    void tapSemantics(WidgetTester tester, String label) => tester.semantics.tap(find.semantics.byLabel(label));
+
+    testWidgets('time rows are buttons that report their start time', (tester) async {
+      final handle = tester.ensureSemantics();
+      DateTime? tapped;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: CalendarDayView.overflow<String>(
+            events: const [],
+            onTimeTap: (time) => tapped = time,
+            itemBuilder: (context, constraints, index, event) => const SizedBox(),
+            config: OverFlowDayViewConfig(currentDate: day, time12: false, showCurrentTimeLine: false),
+          ),
+        ),
+      ));
+      final row = find.bySemanticsLabel('08:00');
+      expect(tester.getSemantics(row), isSemantics(isButton: true, hasTapAction: true));
+      tapSemantics(tester, '08:00');
+      expect(tapped, DateTime(2026, 1, 1, 8));
+      handle.dispose();
+    });
+
+    testWidgets('empty category cells are labelled buttons', (tester) async {
+      final handle = tester.ensureSemantics();
+      (EventCategory, DateTime)? tapped;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: CalendarDayView.category<String>(
+            events: const [],
+            categories: [EventCategory(id: 'a', name: 'Room A')],
+            onTimeTap: (category, time) => tapped = (category, time),
+            itemBuilder: (context, constraints, category, time, event) => const SizedBox(),
+            config: CategoryDayViewConfig(currentDate: day, time12: false, showCurrentTimeLine: false),
+          ),
+        ),
+      ));
+      final cell = find.bySemanticsLabel('Room A, 08:00');
+      expect(tester.getSemantics(cell), isSemantics(isButton: true, hasTapAction: true));
+      tapSemantics(tester, 'Room A, 08:00');
+      expect(tapped?.$2, DateTime(2026, 1, 1, 8));
+      handle.dispose();
+    });
+  });
 }

@@ -346,14 +346,21 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
 
   Widget _buildEmptyCell(BuildContext context, EventCategory category, DateTime time, double tileWidth) {
     final cellConstraints = BoxConstraints(maxWidth: tileWidth, maxHeight: config.rowHeight);
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: widget.onTimeTap == null ? null : () => widget.onTimeTap!(category, time),
-      child: widget.emptyTileBuilder?.call(cellConstraints, category, time) ??
-          SizedBox(
-            width: tileWidth,
-            height: config.rowHeight,
-          ),
+    final onTap = widget.onTimeTap == null ? null : () => widget.onTimeTap!(category, time);
+    return Semantics(
+      button: onTap != null,
+      label: onTap == null ? null : '${category.name}, ${formatTimeLabel(context, time, config.time12)}',
+      onTap: onTap,
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.translucent,
+        onTap: onTap,
+        child: widget.emptyTileBuilder?.call(cellConstraints, category, time) ??
+            SizedBox(
+              width: tileWidth,
+              height: config.rowHeight,
+            ),
+      ),
     );
   }
 

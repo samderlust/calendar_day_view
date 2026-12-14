@@ -86,29 +86,36 @@ class TimeGridRow extends StatelessWidget {
     final decoration = config.decoration;
     final background = buildRowBackground(context, config, time, viewWidth);
     final position = decoration.resolveTimeColumnPosition(Directionality.of(context));
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: onTimeTap == null ? null : (details) => onTimeTap!(roundedTapTime(time, details.localPosition.dy, config)),
-      child: SizedBox(
-        height: config.rowHeight,
-        width: viewWidth,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            if (background != null) background,
-            buildTimeRowDivider(context, config, time),
-            if (position != TimeColumnPosition.none)
-              Positioned(
-                top: -20,
-                left: position == TimeColumnPosition.left ? 0 : null,
-                right: position == TimeColumnPosition.right ? 0 : null,
-                child: SizedBox(
-                  height: 40,
-                  width: decoration.timeColumnWidth,
-                  child: Center(child: buildTimeLabelContent(context, config, time)),
+    // A tappable row is a button for screen readers; its label is the time text.
+    return Semantics(
+      container: true,
+      button: onTimeTap != null,
+      onTap: onTimeTap == null ? null : () => onTimeTap!(time),
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.opaque,
+        onTapDown: onTimeTap == null ? null : (details) => onTimeTap!(roundedTapTime(time, details.localPosition.dy, config)),
+        child: SizedBox(
+          height: config.rowHeight,
+          width: viewWidth,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              if (background != null) background,
+              buildTimeRowDivider(context, config, time),
+              if (position != TimeColumnPosition.none)
+                Positioned(
+                  top: -20,
+                  left: position == TimeColumnPosition.left ? 0 : null,
+                  right: position == TimeColumnPosition.right ? 0 : null,
+                  child: SizedBox(
+                    height: 40,
+                    width: decoration.timeColumnWidth,
+                    child: Center(child: buildTimeLabelContent(context, config, time)),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

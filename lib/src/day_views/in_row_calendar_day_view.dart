@@ -187,32 +187,38 @@ class InRowEventRowWidget<T extends Object> extends StatelessWidget {
   Widget _buildEventsArea(BuildContext context) {
     final events = rowEvents.toList();
     return Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapUp: onTimeTap == null ? null : (details) => onTimeTap!(roundedTapTime(time, details.localPosition.dy, config)),
-        child: LayoutBuilder(
-          builder: (context, constrains) {
-            return SizedBox(
-              height: config.rowHeight,
-              child: Builder(
-                builder: (context) {
-                  if (timeRowBuilder != null) {
-                    return timeRowBuilder!(context, constrains, events);
-                  }
-                  if (events.isEmpty) return const SizedBox.shrink();
-                  final tileConstraints = BoxConstraints(
-                    maxHeight: config.rowHeight,
-                    maxWidth: constrains.maxWidth / events.length,
-                  );
-                  return Row(
-                    children: [
-                      for (var i = 0; i < events.length; i++) itemBuilder!(context, tileConstraints, i, events[i]),
-                    ],
-                  );
-                },
-              ),
-            );
-          },
+      child: Semantics(
+        button: onTimeTap != null,
+        onTap: onTimeTap == null ? null : () => onTimeTap!(time),
+        label: onTimeTap == null ? null : formatTimeLabel(context, time, config.time12),
+        child: GestureDetector(
+          excludeFromSemantics: true,
+          behavior: HitTestBehavior.opaque,
+          onTapUp: onTimeTap == null ? null : (details) => onTimeTap!(roundedTapTime(time, details.localPosition.dy, config)),
+          child: LayoutBuilder(
+            builder: (context, constrains) {
+              return SizedBox(
+                height: config.rowHeight,
+                child: Builder(
+                  builder: (context) {
+                    if (timeRowBuilder != null) {
+                      return timeRowBuilder!(context, constrains, events);
+                    }
+                    if (events.isEmpty) return const SizedBox.shrink();
+                    final tileConstraints = BoxConstraints(
+                      maxHeight: config.rowHeight,
+                      maxWidth: constrains.maxWidth / events.length,
+                    );
+                    return Row(
+                      children: [
+                        for (var i = 0; i < events.length; i++) itemBuilder!(context, tileConstraints, i, events[i]),
+                      ],
+                    );
+                  },
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
