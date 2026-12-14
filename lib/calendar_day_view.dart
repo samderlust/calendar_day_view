@@ -3,6 +3,7 @@ library;
 
 export 'src/day_views/calendar_day_view_base.dart';
 export 'src/day_views/category/category_day_view_controller.dart';
+export 'src/day_views/day_page_view.dart';
 export 'src/day_views/day_view_config.dart';
 export 'src/day_views/day_view_decoration.dart';
 export 'src/models/categorized_day_event.dart';

@@ -94,7 +94,7 @@ class TimeGridRow extends StatelessWidget {
       child: GestureDetector(
         excludeFromSemantics: true,
         behavior: HitTestBehavior.opaque,
-        onTapDown: onTimeTap == null ? null : (details) => onTimeTap!(roundedTapTime(time, details.localPosition.dy, config)),
+        onTapUp: onTimeTap == null ? null : (details) => onTimeTap!(roundedTapTime(time, details.localPosition.dy, config)),
         child: SizedBox(
           height: config.rowHeight,
           width: viewWidth,

@@ -36,7 +36,7 @@ void main() {
       home: Scaffold(
         body: CalendarDayView.categoryOverflow<String>(
           config: CategoryDayViewConfig(currentDate: d, timeGap: 30, heightPerMin: 1, showAllEventsInCell: true, startOfDay: const TimeOfDay(hour: 7, minute: 0)),
-          categories: [EventCategory(id: 'c', name: 'C')],
+          categories: [const EventCategory(id: 'c', name: 'C')],
           events: [
             CategorizedDayEvent(categoryId: 'c', value: 'E1', start: at(10, 45), end: at(11, 0)),
             CategorizedDayEvent(categoryId: 'c', value: 'E2', start: at(10, 50), end: at(11, 0)),
@@ -120,7 +120,7 @@ void main() {
       home: Scaffold(
         body: CalendarDayView.category<String>(
           config: CategoryDayViewConfig(currentDate: d),
-          categories: [EventCategory(id: '1', name: 'Cat 1')],
+          categories: [const EventCategory(id: '1', name: 'Cat 1')],
           events: const [],
           onTimeTap: (c, t) => tapped = true,
           emptyTileBuilder: (constraints, category, time) => const Text('free'),

@@ -178,3 +178,22 @@ typedef CategoryEmptyTileBuilder<T extends Object> = Widget Function(
   EventCategory category,
   DateTime time,
 );
+
+/// Called when the user finishes dragging or resizing [event] in a
+/// multi-column or multi-day view. [newStart] and [newEnd] are snapped to
+/// [MultiColumnDayViewConfig.dragSnapMinutes].
+///
+/// The view does not move the event itself: update your event list.
+typedef OnEventChanged<T extends Object> = void Function(DayEvent<T> event, DateTime newStart, DateTime newEnd);
+
+/// Called when the user long-presses empty space and drags to select a
+/// time range (to create an event). Both ends are snapped to
+/// [MultiColumnDayViewConfig.dragSnapMinutes]; [end] is after [start].
+typedef OnRangeSelected = void Function(DateTime start, DateTime end);
+
+/// Builder for an all-day event bar. [constraints] is the bar's size: one
+/// lane tall and as wide as the days the event covers.
+typedef AllDayItemBuilder<T extends Object> = Widget Function(BuildContext context, BoxConstraints constraints, DayEvent<T> event);
+
+/// Builder for a day column header in the multi-day view.
+typedef DayHeaderBuilder = Widget Function(BuildContext context, DateTime date, bool isToday);

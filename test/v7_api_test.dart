@@ -79,7 +79,7 @@ void main() {
 
   group('category spanEventsAcrossRows (#20)', () {
     DateTime at(int h, [int m = 0]) => DateTime(2026, 1, 1, h, m);
-    final categories = [EventCategory(id: 'a', name: 'A'), EventCategory(id: 'b', name: 'B')];
+    final categories = [const EventCategory(id: 'a', name: 'A'), const EventCategory(id: 'b', name: 'B')];
 
     Future<Map<String, double>> heights(WidgetTester tester, List<CategorizedDayEvent<String>> events, {bool span = true}) async {
       final seen = <String, double>{};
@@ -236,7 +236,7 @@ void main() {
         home: Scaffold(
           body: CalendarDayView.category<String>(
             events: [CategorizedDayEvent(categoryId: 'a', value: 'night', start: DateTime(2026, 1, 1, 23), end: DateTime(2026, 1, 2, 8, 30))],
-            categories: [EventCategory(id: 'a', name: 'A')],
+            categories: [const EventCategory(id: 'a', name: 'A')],
             config: CategoryDayViewConfig(currentDate: day, heightPerMin: 1, showCurrentTimeLine: false, spanEventsAcrossRows: true),
             itemBuilder: (context, constraints, category, time, event) {
               seen = constraints;
@@ -281,7 +281,7 @@ void main() {
         home: Scaffold(
           body: CalendarDayView.category<String>(
             events: const [],
-            categories: [EventCategory(id: 'a', name: 'Room A')],
+            categories: [const EventCategory(id: 'a', name: 'Room A')],
             onTimeTap: (category, time) => tapped = (category, time),
             itemBuilder: (context, constraints, category, time, event) => const SizedBox(),
             config: CategoryDayViewConfig(currentDate: day, time12: false, showCurrentTimeLine: false),

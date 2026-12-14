@@ -323,6 +323,13 @@ final class MultiColumnDayViewConfig<T extends Object> extends DayViewConfig {
   /// into a single column, or using different tie-breaking rules.
   final OverlapStrategy<T>? overlapStrategy;
 
+  /// Step, in minutes, that dragged, resized and drawn events snap to.
+  /// Defaults to 15. Used when `onEventChanged` or `onRangeSelected` is set.
+  final int dragSnapMinutes;
+
+  /// Height of one lane in the all-day strip. Defaults to 28.
+  final double allDayRowHeight;
+
   /// Creates a [MultiColumnDayViewConfig].
   const MultiColumnDayViewConfig({
     required super.currentDate,
@@ -340,6 +347,8 @@ final class MultiColumnDayViewConfig<T extends Object> extends DayViewConfig {
     super.defaultEventDuration,
     super.decoration,
     this.overlapStrategy,
+    this.dragSnapMinutes = 15,
+    this.allDayRowHeight = 28,
   });
 }
 

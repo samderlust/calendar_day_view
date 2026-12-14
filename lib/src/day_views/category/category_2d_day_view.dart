@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 
@@ -157,20 +158,36 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
   }
 
   late _CellLayout<T> _rowSpans;
+  Object? _layoutKey;
+  List<CategorizedDayEvent<T>>? _eventsSnapshot;
+  List<EventCategory>? _categoriesSnapshot;
 
-  @override
-  Widget build(BuildContext context) {
-    final decoration = config.decoration;
-    final timeList = config.timeList;
+  /// Recomputes the cell layout only when the events, categories or the
+  /// settings it depends on changed. Lists are compared by value, so lists
+  /// mutated in place are still picked up.
+  void _layoutIfNeeded(List<DateTime> timeList) {
+    final spanRows = config.spanEventsAcrossRows && !widget.overflow;
+    final key = (config.timeStart, config.timeEnd, config.timeGap, spanRows, config.showAllEventsInCell, config.defaultEventDuration);
+    if (key == _layoutKey && listEquals(widget.events, _eventsSnapshot) && listEquals(widget.categories, _categoriesSnapshot)) return;
+    _layoutKey = key;
+    _eventsSnapshot = List.of(widget.events);
+    _categoriesSnapshot = List.of(widget.categories);
     _rowSpans = _CellLayout<T>.compute(
       events: widget.events,
       categories: widget.categories,
       timeList: timeList,
       timeGap: config.timeGap,
-      spanRows: config.spanEventsAcrossRows && !widget.overflow,
+      spanRows: spanRows,
       showAllEventsInCell: config.showAllEventsInCell,
       defaultEventDuration: config.defaultEventDuration,
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final decoration = config.decoration;
+    final timeList = config.timeList;
+    _layoutIfNeeded(timeList);
     final physics = config.physics ?? const ClampingScrollPhysics();
 
     final tableView = LayoutBuilder(builder: (context, constraints) {

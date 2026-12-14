@@ -22,11 +22,11 @@ void main() {
       );
 
       categories = [
-        EventCategory(id: '1', name: 'Category 1'),
-        EventCategory(id: '2', name: 'Category 2'),
-        EventCategory(id: '3', name: 'Category 3'),
-        EventCategory(id: '4', name: 'Category 4'),
-        EventCategory(id: '5', name: 'Category 5'),
+        const EventCategory(id: '1', name: 'Category 1'),
+        const EventCategory(id: '2', name: 'Category 2'),
+        const EventCategory(id: '3', name: 'Category 3'),
+        const EventCategory(id: '4', name: 'Category 4'),
+        const EventCategory(id: '5', name: 'Category 5'),
       ];
 
       events = [

@@ -14,6 +14,7 @@ import 'overflow/overflow_calendar_day_view.dart';
 ///
 /// - [CalendarDayView.overflow] — events span across time slots
 /// - [CalendarDayView.multiColumn] — overlapping events laid out side-by-side
+/// - [CalendarDayView.multiDay] — several days side by side (3-day, week)
 /// - [CalendarDayView.category] — fixed grid of category columns
 /// - [CalendarDayView.categoryOverflow] — category columns with overflow events
 /// - [CalendarDayView.inRow] — events in the same time gap grouped in one row
@@ -152,16 +153,62 @@ abstract class CalendarDayView<T extends Object> extends Widget {
   /// by the default greedy interval graph coloring algorithm. Provide
   /// [MultiColumnDayViewConfig.overlapStrategy] to supply a custom layout
   /// algorithm.
+  ///
+  /// Optional: [onEventChanged] enables long-press drag to move and a bottom
+  /// handle to resize events; [onRangeSelected] enables long-press drag on
+  /// empty space to select a range; [allDayEvents] with [allDayItemBuilder]
+  /// adds an all-day strip above the grid.
   static CalendarDayView<T> multiColumn<T extends Object>({
     required List<DayEvent<T>> events,
     required MultiColumnItemBuilder<T> itemBuilder,
     OnTimeTap? onTimeTap,
     required MultiColumnDayViewConfig<T> config,
+    OnEventChanged<T>? onEventChanged,
+    OnRangeSelected? onRangeSelected,
+    List<DayEvent<T>>? allDayEvents,
+    AllDayItemBuilder<T>? allDayItemBuilder,
+    DayHeaderBuilder? dayHeaderBuilder,
   }) =>
       MultiColumnCalendarDayView<T>(
         events: events,
         itemBuilder: itemBuilder,
         onTimeTap: onTimeTap,
         config: config,
+        onEventChanged: onEventChanged,
+        onRangeSelected: onRangeSelected,
+        allDayEvents: allDayEvents,
+        allDayItemBuilder: allDayItemBuilder,
+        dayHeaderBuilder: dayHeaderBuilder,
+      );
+
+  /// Creates a multi-day view: [numberOfDays] consecutive days side by side,
+  /// starting at [DayViewConfig.currentDate], sharing one time column (a
+  /// 3-day or week view). Each day lays out overlapping events like
+  /// [multiColumn]; events crossing midnight show in both days.
+  ///
+  /// With [onEventChanged], events can also be dragged to another day.
+  static CalendarDayView<T> multiDay<T extends Object>({
+    required List<DayEvent<T>> events,
+    required MultiColumnItemBuilder<T> itemBuilder,
+    required MultiColumnDayViewConfig<T> config,
+    int numberOfDays = 3,
+    OnTimeTap? onTimeTap,
+    OnEventChanged<T>? onEventChanged,
+    OnRangeSelected? onRangeSelected,
+    List<DayEvent<T>>? allDayEvents,
+    AllDayItemBuilder<T>? allDayItemBuilder,
+    DayHeaderBuilder? dayHeaderBuilder,
+  }) =>
+      MultiColumnCalendarDayView<T>(
+        events: events,
+        itemBuilder: itemBuilder,
+        onTimeTap: onTimeTap,
+        config: config,
+        numberOfDays: numberOfDays,
+        onEventChanged: onEventChanged,
+        onRangeSelected: onRangeSelected,
+        allDayEvents: allDayEvents,
+        allDayItemBuilder: allDayItemBuilder,
+        dayHeaderBuilder: dayHeaderBuilder,
       );
 }
