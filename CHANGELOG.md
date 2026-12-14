@@ -1,6 +1,6 @@
 ## 7.0.0
 
-API cleanup, the long-requested category row span (#20), locale/RTL support and accessibility. Most renames migrate automatically with `dart fix --apply`.
+API cleanup, the long-requested category row span (#20), drag and drop, a multi-day view, day paging, locale/RTL support and accessibility. Most renames migrate automatically with `dart fix --apply`.
 
 ### Breaking changes
 
@@ -15,6 +15,13 @@ API cleanup, the long-requested category row span (#20), locale/RTL support and 
 
 ### New features
 
+- add `CalendarDayView.multiDay`: several days side by side (3-day, week) sharing one time column, with day headers (`dayHeaderBuilder`) and per-day `onTimeTap`
+- add drag and drop to `multiColumn` and `multiDay`: `onEventChanged` (long-press an event to move it, across days in `multiDay`; drag its bottom edge to resize) and `onRangeSelected` (long-press empty space and drag to select a range), snapped to `MultiColumnDayViewConfig.dragSnapMinutes`
+- add an all-day strip to `multiColumn` and `multiDay`: `allDayEvents` + `allDayItemBuilder`, bars span the days they cover and pack into lanes (`MultiColumnDayViewConfig.allDayRowHeight`)
+- add `DayPageView` + `DayPageController` to swipe between days (`jumpToDate`, `animateToDate`, `nextDay`, `previousDay`, `today`)
+- add `ScrollController.animateToTime` / `jumpToTime` / `offsetForTime` to scroll a view to a time of day
+- multi-column and category views lay out again only when their events or layout settings change (benchmarked with 500 events)
+- `EventCategory` constructor is now `const`
 - add `CategoryDayViewConfig.spanEventsAcrossRows`: the regular category view stretches an event over every row it lasts into, stopping before the next row with its own events (#20)
 - add `DayViewConfig.defaultEventDuration` (category, overflow, multi-column) for events without an `end`, replacing the hardcoded 30 minutes; add `DayEvent.endOr()` / `durationInMinsOr()` and `kDefaultEventDuration`
 - add `TimeColumnPosition.start` / `end` and `DayViewDecoration.resolveTimeColumnPosition()`
@@ -24,6 +31,8 @@ API cleanup, the long-requested category row span (#20), locale/RTL support and 
 ### Bug fixes
 
 - events that start before `startOfDay` but end inside the visible range (e.g. crossing midnight) were dropped; overflow, multi-column and category views now draw their visible part from the top
+- in-row view rows scrolled over `DayViewDecoration.header` instead of being clipped below it
+- time-row taps fire on tap-up, so a long press or a scroll no longer also counts as a tap
 
 ### Migration
 

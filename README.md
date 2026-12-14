@@ -87,6 +87,7 @@ Check out the live demo at: [https://samderlust.github.io/calendardayview](https
 
 ### View Types
 
+- **Multi-Day View** (new in 7.0): 3-day or week columns sharing one time column, with an all-day strip and drag across days
 - **Multi-Column Day View**: Google Calendar-style layout — overlapping events are placed side-by-side in columns with smart column reuse
 - **Category Overflow Day View**: Display events across multiple time slots within categorized columns
 - **Category Day View**: Organize events by categories (e.g., meeting rooms, resources)
@@ -105,6 +106,10 @@ Check out the live demo at: [https://samderlust.github.io/calendardayview](https
 - 🔄 Auto-scroll to current time on load
 - 📋 Show all events or first-only in category cells
 - 🏷️ Custom empty tile builder for category views
+- ✋ Drag to move and resize events, long-press drag to create (multi-column, multi-day)
+- 🗓️ All-day event strip, swipe between days (`DayPageView`), scroll to a time of day
+- 🌍 Locale-aware time labels and right-to-left layouts
+- ♿ Tappable rows and cells exposed to screen readers
 
 ## 📦 Installation
 
@@ -184,6 +189,48 @@ CalendarDayView.multiColumn(
     );
   },
 );
+```
+
+### Multi-Day View, drag and drop, all-day events
+
+```dart
+CalendarDayView.multiDay<Meeting>(
+  numberOfDays: 7,
+  config: MultiColumnDayViewConfig(
+    currentDate: monday,
+    dragSnapMinutes: 15,
+  ),
+  events: events,
+  itemBuilder: (context, constraints, event, column, totalColumns) => EventTile(event, constraints),
+  // Long-press an event to move it (also to another day), drag its bottom edge to resize.
+  onEventChanged: (event, start, end) => setState(() => replace(event, event.copyWith(start: start, end: end))),
+  // Long-press empty space and drag to select a range.
+  onRangeSelected: (start, end) => createEvent(start, end),
+  allDayEvents: holidays,
+  allDayItemBuilder: (context, constraints, event) => AllDayBar(event),
+);
+```
+
+`CalendarDayView.multiColumn` takes the same `onEventChanged`, `onRangeSelected` and `allDayEvents` options for a single day.
+
+### Swipe between days, scroll to a time
+
+```dart
+final pages = DayPageController(initialDate: DateTime.now());
+final scroll = ScrollController();
+
+DayPageView(
+  controller: pages,
+  onDateChanged: (date) => setState(() => title = date),
+  dayBuilder: (context, date) => CalendarDayView.multiColumn(
+    config: MultiColumnDayViewConfig(currentDate: date, controller: scroll),
+    events: eventsOn(date),
+    itemBuilder: ...,
+  ),
+);
+
+pages.nextDay();
+scroll.animateToTime(config, const TimeOfDay(hour: 12, minute: 0));
 ```
 
 ### Category Day View

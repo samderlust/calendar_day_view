@@ -1,210 +1,217 @@
-import 'dart:math';
-
-import 'package:calendar_day_view/calendar_day_view.dart';
-import 'package:example/tabs/category_overflow_day_view_tab.dart';
-import 'package:example/tabs/event_day_view_tab.dart';
-import 'package:example/tabs/in_row_day_view_tab.dart';
-import 'package:example/tabs/multi_column_day_view_tab.dart';
-import 'package:example/tabs/overflow_day_view_tab.dart';
-import 'package:faker/faker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
-import 'tabs/category_day_view_tab.dart';
+import 'demo/settings.dart';
+import 'demo/settings_panel.dart';
+import 'demo/store.dart';
+import 'views/list_views.dart';
+import 'views/timeline_views.dart';
 
-final timeFormat = DateFormat('HH:mm');
-final timeFormat12 = DateFormat('h:mm a');
+void main() => runApp(const DemoApp());
 
-String formatTime(DateTime t, {required bool use12}) => (use12 ? timeFormat12 : timeFormat).format(t);
+class DemoApp extends StatefulWidget {
+  const DemoApp({super.key});
 
-final rd = Random();
-void main() {
-  runApp(const MyApp());
+  @override
+  State<DemoApp> createState() => _DemoAppState();
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class _DemoAppState extends State<DemoApp> {
+  final _settings = DemoSettings();
+  final _store = DemoStore();
+
+  @override
+  void dispose() {
+    _settings.dispose();
+    _store.dispose();
+    super.dispose();
+  }
+
+  ThemeData _theme(Brightness brightness) {
+    final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF4F6BED), brightness: brightness);
+    return ThemeData(
+      colorScheme: scheme,
+      scaffoldBackgroundColor: scheme.surface,
+      appBarTheme: AppBarTheme(backgroundColor: scheme.surface, surfaceTintColor: Colors.transparent, scrolledUnderElevation: 0),
+      navigationRailTheme: NavigationRailThemeData(backgroundColor: scheme.surfaceContainerLow),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Flutter Demo',
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.white)),
-      home: const CalendarDayViewExample(),
+    return SettingsScope(
+      settings: _settings,
+      child: StoreScope(
+        store: _store,
+        child: ListenableBuilder(
+          listenable: _settings,
+          builder: (context, _) => MaterialApp(
+            title: 'calendar_day_view',
+            debugShowCheckedModeBanner: false,
+            theme: _theme(Brightness.light),
+            darkTheme: _theme(Brightness.dark),
+            themeMode: _settings.dark ? ThemeMode.dark : ThemeMode.light,
+            builder: (context, child) => Directionality(textDirection: _settings.textDirection, child: child!),
+            home: const DemoShell(),
+          ),
+        ),
+      ),
     );
   }
 }
 
-class CalendarDayViewExample extends HookWidget {
-  const CalendarDayViewExample({super.key});
+/// Responsive shell: a navigation rail and a live settings panel on wide
+/// screens, a bottom bar and a "Customize" sheet on phones.
+class DemoShell extends StatefulWidget {
+  const DemoShell({super.key});
+
+  @override
+  State<DemoShell> createState() => _DemoShellState();
+}
+
+class _DemoShellState extends State<DemoShell> {
+  DemoTab _tab = DemoTab.week;
+  DateTime _date = DateUtils.dateOnly(DateTime.now());
+  bool _panelOpen = true;
+
+  /// How far the arrows move: a whole page of days in the week view.
+  int _step(DemoSettings s) => _tab == DemoTab.week ? (weekDaysFor(context, s) == 3 ? 3 : 7) : 1;
+
+  void _shift(int days) => setState(() => _date = DateUtils.addDaysToDate(_date, days));
+
+  void _goToday() => setState(() => _date = DateUtils.dateOnly(DateTime.now()));
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(2000), lastDate: DateTime(2100));
+    if (picked != null) setState(() => _date = picked);
+  }
+
+  void _shuffle() {
+    final store = StoreScope.of(context);
+    if (_tab == DemoTab.rooms) {
+      store.shuffleBookings(_date);
+    } else {
+      store.shuffleDay(_date);
+    }
+  }
+
+  void _openSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (context) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: .6,
+        maxChildSize: .95,
+        builder: (context, controller) => SettingsPanel(tab: _tab, controller: controller),
+      ),
+    );
+  }
+
+  Widget _view() {
+    final key = ValueKey(_tab);
+    return switch (_tab) {
+      DemoTab.week => WeekView(key: key, date: _date),
+      DemoTab.day => DayView(key: key, date: _date, onDateChanged: (date) => setState(() => _date = date)),
+      DemoTab.overflow => OverflowView(key: key, date: _date),
+      DemoTab.rooms => RoomsView(key: key, date: _date),
+      DemoTab.inRow => InRowView(key: key, date: _date),
+      DemoTab.agenda => AgendaView(key: key, date: _date),
+    };
+  }
+
+  String _title(DemoSettings s) {
+    if (_tab == DemoTab.week) {
+      final days = weekDaysFor(context, s);
+      final start = weekStart(_date, days);
+      final end = DateUtils.addDaysToDate(start, days - 1);
+      return '${DateFormat.MMMd().format(start)} – ${start.month == end.month ? DateFormat.d().format(end) : DateFormat.MMMd().format(end)}';
+    }
+    return DateFormat.MMMMEEEEd().format(_date);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final dayEvents = useState<List<DayEvent<String>>>(fakeEvents()
-        .map(
-          (e) => e.copyWith(
-            end: e.start.add(Duration(minutes: faker.randomGenerator.element([20, 30, 90, 60]))),
-          ),
-        )
-        .toList());
+    final s = SettingsScope.of(context);
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= 1100;
+    final medium = width >= 720;
+    final theme = Theme.of(context);
+    final isToday = DateUtils.isSameDay(_date, DateTime.now());
 
-    final categories = useState([
-      EventCategory(id: "1", name: "cate 1"),
-      EventCategory(id: "2", name: "cate 2"),
-      EventCategory(id: "3", name: "cate 3"),
-      EventCategory(id: "4", name: "cate 4"),
-    ]);
-    final categoryEvents = useState<List<CategorizedDayEvent<String>>>(genEvents(categories.value.length));
+    final appBar = AppBar(
+      titleSpacing: medium ? 20 : null,
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(_title(s), style: (medium ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)?.copyWith(fontWeight: FontWeight.w800)),
+          Text('CalendarDayView.${_tab.factory}()', style: theme.textTheme.labelSmall?.copyWith(fontFamily: 'monospace', color: theme.colorScheme.primary)),
+        ],
+      ),
+      actions: [
+        IconButton(tooltip: 'Previous', onPressed: () => _shift(-_step(s)), icon: const Icon(Icons.chevron_left_rounded)),
+        if (medium)
+          OutlinedButton(onPressed: isToday ? null : _goToday, child: const Text('Today'))
+        else if (!isToday)
+          IconButton(tooltip: 'Today', onPressed: _goToday, icon: const Icon(Icons.today_rounded)),
+        IconButton(tooltip: 'Next', onPressed: () => _shift(_step(s)), icon: const Icon(Icons.chevron_right_rounded)),
+        if (medium) IconButton(tooltip: 'Pick a date', onPressed: _pickDate, icon: const Icon(Icons.calendar_month_rounded)),
+        IconButton(tooltip: 'Shuffle events', onPressed: _shuffle, icon: const Icon(Icons.shuffle_rounded)),
+        IconButton(
+          tooltip: 'Customize',
+          isSelected: wide && _panelOpen,
+          onPressed: wide ? () => setState(() => _panelOpen = !_panelOpen) : _openSheet,
+          icon: const Icon(Icons.tune_rounded),
+        ),
+        const SizedBox(width: 8),
+      ],
+    );
 
-    void addCategory() {
-      categories.value = [
-        ...categories.value,
-        EventCategory(id: "${categories.value.length + 1}", name: "cate ${categories.value.length + 1}"),
-      ];
-      categoryEvents.value = genEvents(categories.value.length);
+    final body = AnimatedSwitcher(duration: const Duration(milliseconds: 200), child: _view());
+
+    if (!medium) {
+      return Scaffold(
+        appBar: appBar,
+        body: body,
+        bottomNavigationBar: NavigationBar(
+          height: 64,
+          labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+          selectedIndex: _tab.index,
+          onDestinationSelected: (i) => setState(() => _tab = DemoTab.values[i]),
+          destinations: [for (final t in DemoTab.values) NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selectedIcon), label: t.label)],
+        ),
+      );
     }
 
-    final bodyItems = [
-      OverflowDayViewTab(
-        events: dayEvents.value,
-        onAddEvent: (event) {
-          dayEvents.value = [...dayEvents.value, event];
-        },
-      ),
-      CategoryOverflowDayViewTab(
-        events: categoryEvents.value,
-        categories: categories.value,
-        addEventOnClick: (cate, time) {
-          categoryEvents.value = [...categoryEvents.value, CategorizedDayEvent(categoryId: cate.id, value: faker.conference.name(), start: time)];
-        },
-      ),
-      CategoryDayViewTab(
-        events: categoryEvents.value,
-        categories: categories.value,
-        addEventOnClick: (cate, time) {
-          categoryEvents.value = [...categoryEvents.value, CategorizedDayEvent(categoryId: cate.id, value: faker.conference.name(), start: time)];
-        },
-      ),
-      InRowDayViewTab(
-        events: dayEvents.value,
-      ),
-      EventDayViewTab(events: dayEvents.value),
-      MultiColumnDayViewTab(events: dayEvents.value),
-    ];
-
-    final currentIndex = useState<int>(0);
-
-    final isCategoryTab = currentIndex.value == 1 || currentIndex.value == 2;
-
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: currentIndex.value,
-          onDestinationSelected: (v) => currentIndex.value = v,
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.calendar_month), label: 'Overflow'),
-            NavigationDestination(icon: Icon(Icons.calendar_view_day), label: 'Cat. Overflow'),
-            NavigationDestination(icon: Icon(Icons.calendar_view_day), label: 'Category'),
-            NavigationDestination(icon: Icon(Icons.calendar_today_outlined), label: 'In Row'),
-            NavigationDestination(icon: Icon(Icons.calendar_view_month), label: 'Events'),
-            NavigationDestination(icon: Icon(Icons.view_column), label: 'Multi Col'),
-          ],
-        ),
-        appBar: AppBar(
-          title: Text(
-            '${getTitle(currentIndex.value)} — ${isCategoryTab ? categoryEvents.value.length : dayEvents.value.length} events',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-          ),
-          centerTitle: false,
-          actions: [
-            IconButton(
-              tooltip: 'Refresh events',
-              icon: const Icon(Icons.refresh),
-              onPressed: () {
-                if (isCategoryTab) {
-                  categoryEvents.value = genEvents(categories.value.length);
-                } else {
-                  dayEvents.value = fakeEvents();
-                }
-              },
+    return Scaffold(
+      body: Row(
+        children: [
+          NavigationRail(
+            extended: wide,
+            minExtendedWidth: 200,
+            selectedIndex: _tab.index,
+            onDestinationSelected: (i) => setState(() => _tab = DemoTab.values[i]),
+            leading: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: wide
+                  ? Row(children: [
+                      Icon(Icons.calendar_view_day_rounded, color: theme.colorScheme.primary),
+                      const SizedBox(width: 8),
+                      Text('calendar_day_view', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                    ])
+                  : Icon(Icons.calendar_view_day_rounded, color: theme.colorScheme.primary),
             ),
-            if (isCategoryTab)
-              IconButton(
-                tooltip: 'Add category',
-                icon: const Icon(Icons.add),
-                onPressed: addCategory,
-              ),
+            destinations: [for (final t in DemoTab.values) NavigationRailDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selectedIcon), label: Text(t.label))],
+          ),
+          Expanded(child: Scaffold(appBar: appBar, body: body)),
+          if (wide && _panelOpen) ...[
+            const VerticalDivider(width: 1),
+            SizedBox(width: 340, child: Material(color: theme.colorScheme.surfaceContainerLowest, child: SettingsPanel(tab: _tab))),
           ],
-        ),
-        body: IndexedStack(
-          index: currentIndex.value,
-          children: bodyItems,
-        ),
+        ],
       ),
     );
   }
 }
-
-String getTitle(int index) {
-  switch (index) {
-    case 0:
-      return "Overflow Day View";
-    case 1:
-      return "Category Overflow Day View";
-    case 2:
-      return "Category Day View";
-    case 3:
-      return "In Row Day View";
-    case 4:
-      return "Events Day View";
-    case 5:
-      return "Multi Column Day View";
-
-    default:
-      return "Calendar Day View";
-  }
-}
-
-List<DayEvent<String>> fakeEvents() => faker.randomGenerator.amount((i) {
-      final start = DateTime.now().copyWith(
-        hour: faker.randomGenerator.integer(19, min: 5),
-        minute: faker.randomGenerator.element([0, 10, 20, 40]),
-        second: 0,
-      );
-      return DayEvent(
-        value: faker.conference.name(),
-        start: start,
-        end: start.add(
-          Duration(minutes: faker.randomGenerator.element([20, 30, 90, 60])),
-        ),
-      );
-    }, 30, min: 10);
-
-List<CategorizedDayEvent<String>> genEvents(int categoryLength) => faker.randomGenerator.amount(
-      (i) {
-        final hour = faker.randomGenerator.integer(17, min: 7);
-        final start = DateTime.now().copyWith(
-          hour: hour,
-          minute: faker.randomGenerator.element([0, 15, 20]),
-          second: 0,
-        );
-        return CategorizedDayEvent(
-            categoryId: faker.randomGenerator.integer(categoryLength + 1, min: 1).toString(),
-            value: faker.conference.name(),
-            start: start,
-            end: start.add(
-              Duration(minutes: faker.randomGenerator.element([90, 60])),
-            )
-            // end: DateTime.now().copyWith(
-            //   hour: faker.randomGenerator.integer(2, min: 1) + hour,
-            //   minute: faker.randomGenerator.element([0, 30]),
-            //   second: 0,
-            // ),
-            );
-      },
-      categoryLength * 5,
-      min: 10,
-    );
