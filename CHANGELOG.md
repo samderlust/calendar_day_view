@@ -1,4 +1,4 @@
-## 7.0.0
+## 7.0.0-beta.1
 
 API cleanup, the long-requested category row span (#20), drag and drop, a multi-day view, day paging, locale/RTL support and accessibility. Most renames migrate automatically with `dart fix --apply`.
 
