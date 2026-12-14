@@ -21,6 +21,17 @@ class _DemoAppState extends State<DemoApp> {
   final _store = DemoStore();
 
   @override
+  void initState() {
+    super.initState();
+    // Deep links for the web demo: ?view=rooms&theme=dark&dir=rtl&scroll=off
+    final query = Uri.base.queryParameters;
+    _settings
+      ..dark = query['theme'] == 'dark'
+      ..rtl = query['dir'] == 'rtl'
+      ..scrollToCurrentTime = query['scroll'] != 'off';
+  }
+
+  @override
   void dispose() {
     _settings.dispose();
     _store.dispose();
@@ -70,7 +81,7 @@ class DemoShell extends StatefulWidget {
 }
 
 class _DemoShellState extends State<DemoShell> {
-  DemoTab _tab = DemoTab.week;
+  DemoTab _tab = DemoTab.values.firstWhere((t) => t.name == Uri.base.queryParameters['view'], orElse: () => DemoTab.week);
   DateTime _date = DateUtils.dateOnly(DateTime.now());
   bool _panelOpen = true;
 

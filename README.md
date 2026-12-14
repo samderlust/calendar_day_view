@@ -30,56 +30,7 @@ Run `dart fix --apply` first: it renames the configs and builder parameters for 
 - The time column defaults to `TimeColumnPosition.start`, so it sits on the right in RTL apps. Use `TimeColumnPosition.left` to pin it left.
 - Events without an `end` use `config.defaultEventDuration` (30 minutes by default).
 
-See the [Changelog](CHANGELOG.md) for new features, such as `spanEventsAcrossRows` for category views.
-
-## Breaking Changes in v6.0.0
-
-### Migration from v5.x
-
-**Renamed tap callbacks** — all tap callbacks are now consistently named `onTimeTap`:
-
-| View | Before (v5) | After (v6) |
-|------|-------------|------------|
-| `CalendarDayView.category()` | `onTileTap` | `onTimeTap` |
-| `CalendarDayView.categoryOverflow()` | `onTileTap` | `onTimeTap` |
-| `CalendarDayView.inRow()` | `onTap` | `onTimeTap` |
-| `CalendarDayView.overflow()` | `onTimeTap` | `onTimeTap` (no change) |
-| `CategoryDayView()` | `onTileTap` | `onTimeTap` |
-| `CategoryOverflowDayView()` | `onTileTap` | `onTimeTap` |
-
-**Removed parameters:**
-- `controlBarBuilder` removed from `CalendarDayView.category()` and `CalendarDayView.categoryOverflow()`
-- `backgroundTimeTileBuilder` removed from `CalendarDayView.categoryOverflow()`
-
-**Typedefs now exported** — all typedefs (e.g., `CategoryDayViewEventBuilder`, `DayViewItemBuilder`) are now accessible via the main `import 'package:calendar_day_view/calendar_day_view.dart'` import. No need to import `src/models/typedef.dart` directly.
-
-**Styling moved to `DayViewDecoration`** — all visual customization is now grouped in a separate `DayViewDecoration` object, passed via `config.decoration`:
-
-```dart
-// Before (v5.x)
-OverFlowDayViewConfig(
-  currentDate: DateTime.now(),
-  timeColumnWidth: 70,
-  dividerColor: Colors.black,
-  currentTimeLineColor: Colors.red,
-  timeLabelBuilder: (ctx, t) => Text(...),
-)
-
-// After (v6.x)
-OverFlowDayViewConfig(
-  currentDate: DateTime.now(),
-  decoration: DayViewDecoration(
-    timeColumnWidth: 70,
-    dividerColor: Colors.black,
-    currentTimeLineColor: Colors.red,
-    timeLabel: (ctx, t) => Text(...),
-  ),
-)
-```
-
-Properties moved to `DayViewDecoration`: `timeColumnWidth`, `timeTextStyle`, `timeTextColor`, `dividerColor`, `currentTimeLineColor`, `timeLabel` (was `timeLabelBuilder`), `currentTimeLine` (was `currentTimeLineBuilder`), `rowBackground` (was `timeRowBackgroundBuilder`), `divider` (was `dividerBuilder`). The same decoration can be reused across multiple views for consistent branding.
-
-For new features, bug fixes and full release notes, see the [Changelog](CHANGELOG.md).
+See the [Changelog](CHANGELOG.md) for new features, such as `spanEventsAcrossRows` for category views, and for migration guides from older versions.
 
 ## 📱 Live Demo
 
@@ -130,7 +81,7 @@ import 'package:calendar_day_view/calendar_day_view.dart';
 
 ## 🚀 Usage
 
-### Shared Decoration (v6.0+)
+### Shared Decoration
 
 All visual customization is done via `DayViewDecoration`, which can be reused across view types:
 
@@ -324,23 +275,29 @@ CalendarDayView.inRow(
 
 ## 📸 Screenshots
 
-### Category Day View
+Captured from the [example app](example/lib/main.dart). Try it live at [samderlust.github.io/calendar_day_view](https://samderlust.github.io/calendar_day_view/).
 
-![Category Day View](https://raw.githubusercontent.com/samderlust/images/main/cagetorydayview.png)
+### Multi-Day View: drag and drop, all-day events, customizing panel
 
-### Overflow Day View
+![Multi-day week view](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/week.png)
 
-| Normal                                                                               | ListView                                                                                |
-| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| ![Overflow Normal](https://raw.githubusercontent.com/samderlust/images/main/of1.png) | ![Overflow ListView](https://raw.githubusercontent.com/samderlust/images/main/ofl2.png) |
+### On a phone: week, day (dark) and category views
 
-### Event Only Day View
+![Phone views](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/phones.png)
 
-![Event Only Day View](https://raw.githubusercontent.com/samderlust/images/main/eventdayview.png)
+### Day views
 
-### In Row Day View
+| Multi-Column Day View | Overflow Day View |
+| --- | --- |
+| ![Multi-column day view](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/day.png) | ![Overflow day view](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/overflow.png) |
 
-![In Row Day View](https://raw.githubusercontent.com/samderlust/images/main/inrowdayview.png)
+| Category Day View | In Row Day View |
+| --- | --- |
+| ![Category day view](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/rooms.png) | ![In row day view](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/in_row.png) |
+
+| Event Only Day View | Dark theme |
+| --- | --- |
+| ![Event only day view](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/agenda.png) | ![Dark week view](https://raw.githubusercontent.com/samderlust/calendar_day_view/main/screenshots/week_dark.png) |
 
 ## 🤝 Contributing
 
