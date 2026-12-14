@@ -1,4 +1,6 @@
 import 'package:calendar_day_view/calendar_day_view.dart';
+import 'package:calendar_day_view/src/day_views/category/category_2d_day_view.dart';
+import 'package:calendar_day_view/src/day_views/in_row_calendar_day_view.dart';
 import 'package:calendar_day_view/src/extensions/date_time_extension.dart';
 import 'package:calendar_day_view/src/utils/events_utils.dart';
 import 'package:calendar_day_view/src/widgets/current_time_line_widget.dart';
@@ -33,7 +35,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: CalendarDayView.categoryOverflow<String>(
-          config: CategoryDavViewConfig(currentDate: d, timeGap: 30, heightPerMin: 1, showAllEventsInCell: true, startOfDay: const TimeOfDay(hour: 7, minute: 0)),
+          config: CategoryDayViewConfig(currentDate: d, timeGap: 30, heightPerMin: 1, showAllEventsInCell: true, startOfDay: const TimeOfDay(hour: 7, minute: 0)),
           categories: [EventCategory(id: 'c', name: 'C')],
           events: [
             CategorizedDayEvent(categoryId: 'c', value: 'E1', start: at(10, 45), end: at(11, 0)),
@@ -102,7 +104,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: CalendarDayView.category<String>(
-          config: CategoryDavViewConfig(currentDate: d),
+          config: CategoryDayViewConfig(currentDate: d),
           categories: [for (var i = 1; i <= 5; i++) EventCategory(id: '$i', name: 'Cat $i')],
           events: const [],
           eventBuilder: (constraints, category, time, event) => const SizedBox(),
@@ -117,7 +119,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: CalendarDayView.category<String>(
-          config: CategoryDavViewConfig(currentDate: d),
+          config: CategoryDayViewConfig(currentDate: d),
           categories: [EventCategory(id: '1', name: 'Cat 1')],
           events: const [],
           onTimeTap: (c, t) => tapped = true,

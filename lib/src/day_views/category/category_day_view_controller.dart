@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 /// Exposes the underlying horizontal and vertical [ScrollController]s and
 /// provides convenience methods to paginate through category tabs.
 ///
-/// A "tab" is a group of [CategoryDavViewConfig.columnsPerPage] columns
-/// (only relevant when [CategoryDavViewConfig.allowHorizontalScroll] is
+/// A "tab" is a group of [CategoryDayViewConfig.columnsPerPage] columns
+/// (only relevant when [CategoryDayViewConfig.allowHorizontalScroll] is
 /// true). Use [goToPreviousTab] / [goToNextTab] to navigate one tab at a
 /// time, or [goToColumn] to jump to a specific category column by index.
 ///

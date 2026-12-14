@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// A generic event displayed in a calendar day view.
 ///
 /// [T] is the type of the underlying [value] (e.g., `String`, a domain model,
@@ -13,6 +15,7 @@
 ///   name: 'weekly',
 /// );
 /// ```
+@immutable
 class DayEvent<T extends Object> {
   /// The payload for this event (e.g., a title, id, or domain object).
   final T value;
@@ -73,7 +76,7 @@ class DayEvent<T extends Object> {
 
   @override
   int get hashCode {
-    return value.hashCode ^ start.hashCode ^ end.hashCode ^ name.hashCode;
+    return Object.hash(runtimeType, value, start, end, name);
   }
 }
 

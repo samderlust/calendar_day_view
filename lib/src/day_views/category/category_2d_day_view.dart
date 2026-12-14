@@ -23,7 +23,7 @@ class CategoryDayView<T extends Object> extends StatelessWidget implements Calen
   final CategoryDayViewTileTap? onTimeTap;
   final CategoryEmptyTileBuilder? emptyTileBuilder;
   final List<CategorizedDayEvent<T>> events;
-  final CategoryDavViewConfig config;
+  final CategoryDayViewConfig config;
   final List<EventCategory> categories;
 
   @override
@@ -58,7 +58,7 @@ class CategoryOverflowDayView<T extends Object> extends StatelessWidget implemen
   final CategoryDayViewTileTap? onTimeTap;
   final CategoryEmptyTileBuilder? emptyTileBuilder;
   final List<CategorizedDayEvent<T>> events;
-  final CategoryDavViewConfig config;
+  final CategoryDayViewConfig config;
   final List<EventCategory> categories;
 
   @override
@@ -90,7 +90,7 @@ class _CategoryTableView<T extends Object> extends StatefulWidget {
   });
 
   final CategoryDayViewController? controller;
-  final CategoryDavViewConfig config;
+  final CategoryDayViewConfig config;
   final List<EventCategory> categories;
   final List<CategorizedDayEvent<T>> events;
   final CategoryDayViewEventBuilder<T> eventBuilder;
@@ -103,10 +103,10 @@ class _CategoryTableView<T extends Object> extends StatefulWidget {
 }
 
 class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView<T>> with CurrentTimeMixin<_CategoryTableView<T>> {
-  CategoryDavViewConfig get config => widget.config;
+  CategoryDayViewConfig get config => widget.config;
 
   @override
-  DavViewConfig get dayViewConfig => widget.config;
+  DayViewConfig get dayViewConfig => widget.config;
 
   @override
   ScrollController? get userScrollController => widget.controller?.verticalScrollController;

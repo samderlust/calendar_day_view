@@ -171,7 +171,7 @@ Perfect for displaying events across multiple categories (e.g., meeting rooms, r
 
 ```dart
 CalendarDayView.category(
-  config: CategoryDavViewConfig(
+  config: CategoryDayViewConfig(
     time12: true,
     allowHorizontalScroll: true,
     columnsPerPage: 2,

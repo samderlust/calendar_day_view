@@ -6,14 +6,14 @@ import '../models/typedef.dart';
 
 /// Time for a tap at [dy] pixels into the row starting at [rowTime],
 /// rounded to the nearest 5 minutes.
-DateTime roundedTapTime(DateTime rowTime, double dy, DavViewConfig config) {
+DateTime roundedTapTime(DateTime rowTime, double dy, DayViewConfig config) {
   final minuteFraction = (dy / config.rowHeight) * config.timeGap;
   final roundedMinute = ((minuteFraction / 5).round() * 5).clamp(0, config.timeGap).toInt();
   return rowTime.add(Duration(minutes: roundedMinute));
 }
 
 /// The user's [DayViewDecoration.timeLabel] or the default text label.
-Widget buildTimeLabelContent(BuildContext context, DavViewConfig config, DateTime time) {
+Widget buildTimeLabelContent(BuildContext context, DayViewConfig config, DateTime time) {
   final decoration = config.decoration;
   return decoration.timeLabel?.call(context, time) ??
       FittedBox(
@@ -28,7 +28,7 @@ Widget buildTimeLabelContent(BuildContext context, DavViewConfig config, DateTim
 
 /// The user's [DayViewDecoration.divider] or the default divider, indented
 /// away from the time column.
-Widget buildTimeRowDivider(BuildContext context, DavViewConfig config, DateTime time, {double? thickness}) {
+Widget buildTimeRowDivider(BuildContext context, DayViewConfig config, DateTime time, {double? thickness}) {
   final decoration = config.decoration;
   if (decoration.divider != null) {
     return decoration.divider!(context, time) ?? const SizedBox.shrink();
@@ -44,7 +44,7 @@ Widget buildTimeRowDivider(BuildContext context, DavViewConfig config, DateTime 
 }
 
 /// The user's [DayViewDecoration.rowBackground], filling the row.
-Widget? buildRowBackground(BuildContext context, DavViewConfig config, DateTime time, double width) {
+Widget? buildRowBackground(BuildContext context, DayViewConfig config, DateTime time, double width) {
   final builder = config.decoration.rowBackground;
   if (builder == null) return null;
   return Positioned.fill(
@@ -65,7 +65,7 @@ class TimeGridRow extends StatelessWidget {
 
   final DateTime time;
   final double viewWidth;
-  final DavViewConfig config;
+  final DayViewConfig config;
   final OnTimeTap? onTimeTap;
 
   @override

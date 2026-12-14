@@ -33,7 +33,7 @@ class CategoryOverflowDayViewTab extends HookWidget {
           Expanded(
             child: CalendarDayView.categoryOverflow<String>(
               controller: controller,
-              config: CategoryDavViewConfig(
+              config: CategoryDayViewConfig(
                 currentDate: DateTime.now(),
                 time12: time12.value,
                 timeGap: timeGap.value,

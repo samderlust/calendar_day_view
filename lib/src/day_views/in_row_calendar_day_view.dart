@@ -42,7 +42,7 @@ class InRowCalendarDayView<T extends Object> extends StatefulWidget implements C
 
 class _InRowCalendarDayViewState<T extends Object> extends State<InRowCalendarDayView<T>> with CurrentTimeMixin<InRowCalendarDayView<T>> {
   @override
-  DavViewConfig get dayViewConfig => widget.config;
+  DayViewConfig get dayViewConfig => widget.config;
 
   @override
   void initState() {

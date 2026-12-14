@@ -1,3 +1,24 @@
+## 7.0.0 (unreleased)
+
+### Breaking changes
+
+- [BREAKING] rename `DavViewConfig` → `DayViewConfig` and `CategoryDavViewConfig` → `CategoryDayViewConfig`. The old names remain as deprecated typedefs until 8.0.0; run `dart fix --apply` to migrate automatically.
+- [BREAKING] concrete view widgets (`OverFlowCalendarDayView`, `CategoryDayView`, `CategoryOverflowDayView`, `InRowCalendarDayView`, `EventCalendarDayView`, `MultiColumnCalendarDayView`, `InRowEventRowWidget`) are no longer exported. Build views with the `CalendarDayView.*()` factories.
+- [BREAKING] remove `OverflowTimeRowWidget` (deprecated in 6.1.0). Customize rows with `DayViewDecoration`.
+- [BREAKING] `DayEvent` is now `@immutable`; `hashCode` of `DayEvent` and `CategorizedDayEvent` uses `Object.hash` (fewer collisions, consistent with `==`).
+
+### Migration
+
+```dart
+// 6.x
+CategoryDavViewConfig(currentDate: DateTime.now());
+CategoryDayView<String>(...);
+
+// 7.x
+CategoryDayViewConfig(currentDate: DateTime.now());
+CalendarDayView.category<String>(...);
+```
+
 ## 6.1.0
 
 Bug-fix and polish release. No breaking changes.

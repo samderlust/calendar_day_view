@@ -42,7 +42,7 @@ class _OverFlowCalendarDayViewState<T extends Object> extends State<OverFlowCale
   List<OverflowEventsRow<T>> _overflowEvents = [];
 
   @override
-  DavViewConfig get dayViewConfig => widget.config;
+  DayViewConfig get dayViewConfig => widget.config;
 
   @override
   void initState() {
@@ -157,29 +157,4 @@ class _OverFlowCalendarDayViewState<T extends Object> extends State<OverFlowCale
       ),
     );
   }
-}
-
-/// Background time row of [OverFlowCalendarDayView].
-@Deprecated('Internal widget. Will be removed in 7.0.0. Use DayViewDecoration to customize rows.')
-class OverflowTimeRowWidget extends StatelessWidget {
-  @Deprecated('Internal widget. Will be removed in 7.0.0. Use DayViewDecoration to customize rows.')
-  const OverflowTimeRowWidget({
-    super.key,
-    required this.time,
-    required this.viewWidth,
-    required this.config,
-    required this.onTimeTap,
-    this.timeLabelBuilder,
-  });
-
-  final DateTime time;
-  final double viewWidth;
-  final OverFlowDayViewConfig config;
-  final OnTimeTap? onTimeTap;
-
-  /// Ignored — use [DayViewDecoration.timeLabel].
-  final TimeLabelBuilder? timeLabelBuilder;
-
-  @override
-  Widget build(BuildContext context) => TimeGridRow(time: time, viewWidth: viewWidth, config: config, onTimeTap: onTimeTap);
 }

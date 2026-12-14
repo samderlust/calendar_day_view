@@ -5,7 +5,7 @@ import '../models/typedef.dart';
 /// Visual decoration for a day view.
 ///
 /// Groups all styling and builder callbacks that control how the view looks,
-/// keeping [DavViewConfig] focused on behavior (time range, scroll, etc.).
+/// keeping [DayViewConfig] focused on behavior (time range, scroll, etc.).
 ///
 /// A single decoration can be reused across different day view types (overflow,
 /// multi-column, in-row, event-only), making it easy to define branded themes.

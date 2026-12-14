@@ -1,17 +1,18 @@
 import 'package:calendar_day_view/calendar_day_view.dart';
+import 'package:calendar_day_view/src/day_views/category/category_2d_day_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('CategoryDayView Tests', () {
-    late CategoryDavViewConfig config;
+    late CategoryDayViewConfig config;
     late List<EventCategory> categories;
     late List<CategorizedDayEvent<String>> events;
     late CategoryDayViewEventBuilder<String> eventBuilder;
     late CategoryDayViewController controller;
 
     setUp(() {
-      config = CategoryDavViewConfig(
+      config = CategoryDayViewConfig(
         currentDate: DateTime(2024, 1, 1),
         time12: true,
         allowHorizontalScroll: true,

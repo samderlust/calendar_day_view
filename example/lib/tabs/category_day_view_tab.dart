@@ -34,10 +34,10 @@ class CategoryDayViewTab extends HookWidget {
         children: [
           _CategoryTabControls(controller: controller),
           Expanded(
-            child: CategoryDayView<String>(
+            child: CalendarDayView.category<String>(
               controller: controller,
               events: events,
-              config: CategoryDavViewConfig(
+              config: CategoryDayViewConfig(
                 currentDate: DateTime.now(),
                 time12: time12.value,
                 timeGap: timeGap.value,

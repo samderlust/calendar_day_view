@@ -85,7 +85,7 @@ class _MultiColumnCalendarDayViewState<T extends Object> extends State<MultiColu
   List<ColumnEvent<T>> _columnEvents = [];
 
   @override
-  DavViewConfig get dayViewConfig => widget.config;
+  DayViewConfig get dayViewConfig => widget.config;
 
   @override
   void initState() {

@@ -7,14 +7,14 @@ import 'day_view_decoration.dart';
 
 /// Base configuration shared by all calendar day views.
 ///
-/// Subclasses add view-specific options: [CategoryDavViewConfig],
+/// Subclasses add view-specific options: [CategoryDayViewConfig],
 /// [OverFlowDayViewConfig], [EventDayViewConfig], [InRowDayViewConfig],
 /// [MultiColumnDayViewConfig].
 ///
 /// Visual customization (time label, divider, row background, current time
 /// line, header, footer, etc.) is grouped in [decoration] so it can be
 /// reused across view types.
-abstract class DavViewConfig {
+abstract class DayViewConfig {
   /// The date that this day view is presenting.
   ///
   /// Only the date portion is used — [startOfDay] and [endOfDay] are
@@ -71,7 +71,7 @@ abstract class DavViewConfig {
   final DayViewDecoration decoration;
 
   /// Creates a base day view config.
-  const DavViewConfig({
+  const DayViewConfig({
     this.startOfDay = const TimeOfDay(hour: 7, minute: 0),
     this.endOfDay = const TimeOfDay(hour: 18, minute: 59),
     required this.currentDate,
@@ -117,7 +117,7 @@ abstract class DavViewConfig {
 /// the time label settings, [DayViewDecoration.dividerColor],
 /// [DayViewDecoration.currentTimeLine], [DayViewDecoration.currentTimeLineColor]
 /// and the header/footer builders.
-final class CategoryDavViewConfig extends DavViewConfig {
+final class CategoryDayViewConfig extends DayViewConfig {
   /// Decoration applied to the header row (the row showing category names).
   final BoxDecoration? headerDecoration;
 
@@ -163,8 +163,8 @@ final class CategoryDavViewConfig extends DavViewConfig {
   /// is shown. Applies to both [CategoryDayView] and [CategoryOverflowDayView].
   final bool showAllEventsInCell;
 
-  /// Creates a [CategoryDavViewConfig].
-  const CategoryDavViewConfig({
+  /// Creates a [CategoryDayViewConfig].
+  const CategoryDayViewConfig({
     this.headerDecoration,
     this.logo,
     this.evenRowColor,
@@ -194,7 +194,7 @@ final class CategoryDavViewConfig extends DavViewConfig {
 /// The overflow view groups overlapping events into rows. Row contents
 /// can be rendered as a horizontal [ListView] (via [renderRowAsListView])
 /// or as fixed-width columns.
-final class OverFlowDayViewConfig extends DavViewConfig {
+final class OverFlowDayViewConfig extends DayViewConfig {
   /// Render each overflow row as a horizontal [ListView] rather than as a
   /// set of fixed-width columns.
   final bool renderRowAsListView;
@@ -233,7 +233,7 @@ final class OverFlowDayViewConfig extends DavViewConfig {
 ///
 /// The event-only view lists events chronologically without a fixed time
 /// grid. Only time rows that have at least one event are displayed.
-final class EventDayViewConfig extends DavViewConfig {
+final class EventDayViewConfig extends DayViewConfig {
   /// Padding around each event row.
   final EdgeInsetsGeometry? rowPadding;
 
@@ -296,7 +296,7 @@ final class InRowDayViewConfig extends EventDayViewConfig {
 ///
 /// The `<T>` type parameter matches the event's [DayEvent] value type and
 /// is required because [overlapStrategy] returns typed [ColumnEvent]s.
-final class MultiColumnDayViewConfig<T extends Object> extends DavViewConfig {
+final class MultiColumnDayViewConfig<T extends Object> extends DayViewConfig {
   /// Custom overlap layout strategy.
   ///
   /// When null (default), the built-in greedy interval graph coloring
@@ -323,3 +323,11 @@ final class MultiColumnDayViewConfig<T extends Object> extends DavViewConfig {
     this.overlapStrategy,
   });
 }
+
+/// Old name of [DayViewConfig].
+@Deprecated('Renamed to DayViewConfig. Run `dart fix --apply` to migrate. Will be removed in 8.0.0.')
+typedef DavViewConfig = DayViewConfig;
+
+/// Old name of [CategoryDayViewConfig].
+@Deprecated('Renamed to CategoryDayViewConfig. Run `dart fix --apply` to migrate. Will be removed in 8.0.0.')
+typedef CategoryDavViewConfig = CategoryDayViewConfig;

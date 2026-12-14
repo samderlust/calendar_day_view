@@ -9,8 +9,8 @@ import '../widgets/time_row_parts.dart';
 /// this day view doesn't display with a fixed time gap
 /// it listed and sorted by the time that the events start
 ///
-/// [DavViewConfig.startOfDay], [DavViewConfig.endOfDay],
-/// [DavViewConfig.showCurrentTimeLine] and [DavViewConfig.scrollToCurrentTime]
+/// [DayViewConfig.startOfDay], [DayViewConfig.endOfDay],
+/// [DayViewConfig.showCurrentTimeLine] and [DayViewConfig.scrollToCurrentTime]
 /// have no effect on this view.
 class EventCalendarDayView<T extends Object> extends StatefulWidget implements CalendarDayView<T> {
   const EventCalendarDayView({

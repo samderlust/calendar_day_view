@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../calendar_day_view.dart';
+import 'category/category_2d_day_view.dart';
+import 'event_calendar_day_view.dart';
+import 'in_row_calendar_day_view.dart';
+import 'multi_column/multi_column_calendar_day_view.dart';
+import 'overflow/overflow_calendar_day_view.dart';
 
 /// Abstract base class and factory for all calendar day view widgets.
 ///
@@ -47,11 +52,11 @@ abstract class CalendarDayView<T extends Object> extends Widget {
   /// Only events whose [CategorizedDayEvent.categoryId] matches one of
   /// [categories] are rendered.
   ///
-  /// Use [CategoryDavViewConfig.showAllEventsInCell] to render multiple
+  /// Use [CategoryDayViewConfig.showAllEventsInCell] to render multiple
   /// events per cell side-by-side, and [emptyTileBuilder] to customize
   /// empty cells.
   static CalendarDayView<T> category<T extends Object>({
-    required CategoryDavViewConfig config,
+    required CategoryDayViewConfig config,
     required List<CategorizedDayEvent<T>> events,
     required List<EventCategory> categories,
     required CategoryDayViewEventBuilder<T> eventBuilder,
@@ -81,7 +86,7 @@ abstract class CalendarDayView<T extends Object> extends Widget {
     required CategoryDayViewEventBuilder<T> eventBuilder,
     CategoryDayViewTileTap? onTimeTap,
     CategoryEmptyTileBuilder? emptyTileBuilder,
-    required CategoryDavViewConfig config,
+    required CategoryDayViewConfig config,
   }) =>
       CategoryOverflowDayView(
         controller: controller,

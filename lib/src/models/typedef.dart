@@ -84,7 +84,7 @@ enum TimeColumnPosition {
 /// Builder for a custom time label widget shown next to each time row.
 ///
 /// If null, the default label (12h or 24h text based on
-/// [DavViewConfig.time12]) is used.
+/// [DayViewConfig.time12]) is used.
 typedef TimeLabelBuilder = Widget Function(BuildContext context, DateTime time);
 
 /// Simple builder for [DayViewDecoration.header] and
