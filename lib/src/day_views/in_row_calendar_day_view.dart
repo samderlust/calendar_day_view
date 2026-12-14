@@ -74,7 +74,6 @@ class _InRowCalendarDayViewState<T extends Object> extends State<InRowCalendarDa
             child: LayoutBuilder(builder: (context, constraints) {
               final viewWidth = constraints.maxWidth;
               return ListView.builder(
-                clipBehavior: Clip.none,
                 primary: widget.config.primary,
                 controller: effectiveScrollController,
                 physics: widget.config.physics ?? const ClampingScrollPhysics(),
