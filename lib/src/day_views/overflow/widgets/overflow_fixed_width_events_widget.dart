@@ -16,6 +16,7 @@ class OverflowFixedWidthEventsWidget<T extends Object> extends StatelessWidget {
     required this.timeStart,
     required this.timeEnd,
     required this.cropBottomEvents,
+    required this.defaultEventDuration,
   });
 
   final List<OverflowEventsRow<T>> overflowEvents;
@@ -26,6 +27,7 @@ class OverflowFixedWidthEventsWidget<T extends Object> extends StatelessWidget {
   final DateTime timeStart;
   final DateTime timeEnd;
   final bool cropBottomEvents;
+  final Duration defaultEventDuration;
 
   @override
   Widget build(BuildContext context) {
@@ -38,8 +40,8 @@ class OverflowFixedWidthEventsWidget<T extends Object> extends StatelessWidget {
         final event = entry.value;
         final topGap = event.minutesFrom(oEvents.start) * heightUnit;
 
-        final eventEnd = event.end ?? event.start.add(const Duration(minutes: 30));
-        final tileHeight = (cropBottomEvents && eventEnd.isAfter(timeEnd)) ? (maxHeight - topGap) : (event.durationInMins * heightUnit);
+        final eventEnd = event.endOr(defaultEventDuration);
+        final tileHeight = (cropBottomEvents && eventEnd.isAfter(timeEnd)) ? (maxHeight - topGap) : (event.durationInMinsOr(defaultEventDuration) * heightUnit);
 
         final tileConstraints = BoxConstraints(
           maxHeight: tileHeight,

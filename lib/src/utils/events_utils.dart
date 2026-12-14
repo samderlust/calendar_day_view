@@ -2,9 +2,6 @@ import '../../calendar_day_view.dart';
 import '../extensions/date_time_extension.dart';
 import '../models/overflow_event.dart';
 
-/// Default duration in minutes for events without an end time
-const _defaultDurationMinutes = 30;
-
 /// From List of DayEvent process them into multiple OverflowEventRow
 ///
 /// where each row contains multiple DayEvent that happen overlap each other
@@ -17,12 +14,13 @@ List<OverflowEventsRow<T>> processOverflowEvents<T extends Object>(
   required DateTime startOfDay,
   required DateTime endOfDay,
   bool cropBottomEvents = false,
+  Duration defaultEventDuration = kDefaultEventDuration,
 }) {
   final inRange = sortedEvents.where((e) => !e.start.isBefore(startOfDay) && !e.start.isAfter(endOfDay)).toList();
   if (inRange.isEmpty) return [];
 
   DateTime resolveEnd(DayEvent<T> event) {
-    final end = event.end ?? event.start.add(const Duration(minutes: _defaultDurationMinutes));
+    final end = event.endOr(defaultEventDuration);
     return cropBottomEvents && end.isAfter(endOfDay) ? endOfDay : end;
   }
 

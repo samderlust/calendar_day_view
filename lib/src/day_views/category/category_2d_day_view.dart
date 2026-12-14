@@ -346,7 +346,7 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
           Builder(builder: (context) {
             final event = shown[i];
             final constraints = BoxConstraints(
-              maxHeight: event.durationInMins * config.heightPerMin,
+              maxHeight: event.durationInMinsOr(config.defaultEventDuration) * config.heightPerMin,
               maxWidth: width,
             );
             return Positioned(

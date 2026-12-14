@@ -95,12 +95,11 @@ class _MultiColumnCalendarDayViewState<T extends Object> extends State<MultiColu
   }
 
   void _processEvents() {
-    final strategy = widget.config.overlapStrategy ?? assignColumns<T>;
-    _columnEvents = strategy(
-      widget.events,
-      startOfDay: widget.config.timeStart,
-      endOfDay: widget.config.timeEnd,
-    );
+    final config = widget.config;
+    final strategy = config.overlapStrategy;
+    _columnEvents = strategy != null
+        ? strategy(widget.events, startOfDay: config.timeStart, endOfDay: config.timeEnd)
+        : assignColumns<T>(widget.events, startOfDay: config.timeStart, endOfDay: config.timeEnd, defaultEventDuration: config.defaultEventDuration);
   }
 
   @override
@@ -190,9 +189,9 @@ class _MultiColumnCalendarDayViewState<T extends Object> extends State<MultiColu
       final columnWidth = eventColumnWidth / ce.totalColumns;
       final left = eventColumnLeft + ce.column * columnWidth;
 
-      var height = event.durationInMins * widget.config.heightPerMin;
+      var height = event.durationInMinsOr(widget.config.defaultEventDuration) * widget.config.heightPerMin;
       if (widget.config.cropBottomEvents) {
-        final eventEnd = event.end ?? event.start.add(const Duration(minutes: 30));
+        final eventEnd = event.endOr(widget.config.defaultEventDuration);
         if (eventEnd.isAfter(widget.config.timeEnd)) {
           final maxMinutes = widget.config.timeEnd.difference(event.start).inMinutes;
           height = maxMinutes * widget.config.heightPerMin;

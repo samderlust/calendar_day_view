@@ -19,6 +19,7 @@ class OverFlowListViewRowView<T extends Object> extends StatelessWidget {
     required this.timeStart,
     required this.totalHeight,
     required this.timeTitleColumnWidth,
+    required this.defaultEventDuration,
     this.onTimeTap,
   });
 
@@ -32,6 +33,7 @@ class OverFlowListViewRowView<T extends Object> extends StatelessWidget {
   final DateTime timeStart;
   final double totalHeight;
   final double timeTitleColumnWidth;
+  final Duration defaultEventDuration;
   final Function(DateTime, T)? onTimeTap;
 
   @override
@@ -53,6 +55,7 @@ class OverFlowListViewRowView<T extends Object> extends StatelessWidget {
               showMoreOnRowButton: showMoreOnRowButton,
               moreOnRowButton: moreOnRowButton,
               cropBottomEvents: cropBottomEvents,
+              defaultEventDuration: defaultEventDuration,
             ),
           ),
       ],
@@ -72,8 +75,10 @@ class OverflowListViewRow<T extends Object> extends StatefulWidget {
     required this.ignored,
     required this.totalHeight,
     required this.cropBottomEvents,
+    required this.defaultEventDuration,
   });
 
+  final Duration defaultEventDuration;
   final OverflowEventsRow<T> oEvents;
   final DayViewItemBuilder<T> overflowItemBuilder;
   final double heightUnit;
@@ -154,9 +159,10 @@ class _OverflowListViewRowState<T extends Object> extends State<OverflowListView
               final width = widget.eventColumnWith / widget.oEvents.events.length;
               final topGap = event.start.minuteFrom(widget.oEvents.start) * widget.heightUnit;
 
-              final tilePossibleHeight = (event.durationInMins * widget.heightUnit);
+              final tilePossibleHeight = (event.durationInMinsOr(widget.defaultEventDuration) * widget.heightUnit);
 
-              final tileHeight = (maxHeight < (topGap + tilePossibleHeight) && widget.cropBottomEvents) ? (maxHeight - topGap) : (event.durationInMins * widget.heightUnit);
+              final tileHeight =
+                  (maxHeight < (topGap + tilePossibleHeight) && widget.cropBottomEvents) ? (maxHeight - topGap) : (event.durationInMinsOr(widget.defaultEventDuration) * widget.heightUnit);
 
               final tileConstraints = BoxConstraints(
                 maxHeight: tileHeight,

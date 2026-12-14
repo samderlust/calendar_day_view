@@ -84,10 +84,20 @@ class DayEvent<T extends Object> {
 ///
 /// These are exposed so users can reuse them in custom builders and
 /// overlap strategies.
+/// Duration used for events whose [DayEvent.end] is null, unless the view's
+/// [DayViewConfig.defaultEventDuration] says otherwise.
+const Duration kDefaultEventDuration = Duration(minutes: 30);
+
 extension DayEventExtension on DayEvent {
-  /// Duration of the event in minutes. Defaults to 30 when [DayEvent.end]
-  /// is null.
-  int get durationInMins => end == null ? 30 : end!.difference(start).inMinutes;
+  /// Duration of the event in minutes, using [kDefaultEventDuration] when
+  /// [DayEvent.end] is null.
+  int get durationInMins => durationInMinsOr(kDefaultEventDuration);
+
+  /// [DayEvent.end], or [start] plus [fallback] when the end is null.
+  DateTime endOr(Duration fallback) => end ?? start.add(fallback);
+
+  /// Duration in minutes, treating a null [DayEvent.end] as [fallback] long.
+  int durationInMinsOr(Duration fallback) => endOr(fallback).difference(start).inMinutes;
 
   /// Minutes from midnight to the event's [DayEvent.start].
   int get timeGapFromZero => start.hour * 60 + start.minute;

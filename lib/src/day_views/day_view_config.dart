@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../extensions/date_time_extension.dart';
+import '../models/day_event.dart';
 import '../models/typedef.dart';
 import '../utils/date_time_utils.dart';
 import 'day_view_decoration.dart';
@@ -64,6 +65,9 @@ abstract class DayViewConfig {
   /// boundary, or allowed to render their full length past it.
   final bool cropBottomEvents;
 
+  /// How long an event with a null [DayEvent.end] is drawn. Defaults to 30 minutes.
+  final Duration defaultEventDuration;
+
   /// All visual styling and builder callbacks for the view.
   ///
   /// A single [DayViewDecoration] can be shared across multiple views to
@@ -84,6 +88,7 @@ abstract class DayViewConfig {
     this.controller,
     this.scrollToCurrentTime = false,
     this.cropBottomEvents = false,
+    this.defaultEventDuration = kDefaultEventDuration,
     this.decoration = const DayViewDecoration(),
   });
 
@@ -184,6 +189,7 @@ final class CategoryDayViewConfig extends DayViewConfig {
     super.showCurrentTimeLine,
     super.physics,
     super.scrollToCurrentTime,
+    super.defaultEventDuration,
     super.decoration,
     this.categoryTitleTextStyle,
   });
@@ -222,6 +228,7 @@ final class OverFlowDayViewConfig extends DayViewConfig {
     super.controller,
     super.scrollToCurrentTime,
     super.cropBottomEvents,
+    super.defaultEventDuration,
     super.decoration,
     this.renderRowAsListView = false,
     this.showMoreOnRowButton = false,
@@ -319,6 +326,7 @@ final class MultiColumnDayViewConfig<T extends Object> extends DayViewConfig {
     super.controller,
     super.scrollToCurrentTime,
     super.cropBottomEvents,
+    super.defaultEventDuration,
     super.decoration,
     this.overlapStrategy,
   });

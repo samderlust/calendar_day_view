@@ -57,6 +57,7 @@ class _OverFlowCalendarDayViewState<T extends Object> extends State<OverFlowCale
       startOfDay: widget.config.timeStart,
       endOfDay: widget.config.timeEnd,
       cropBottomEvents: widget.config.cropBottomEvents,
+      defaultEventDuration: widget.config.defaultEventDuration,
     );
   }
 
@@ -122,6 +123,7 @@ class _OverFlowCalendarDayViewState<T extends Object> extends State<OverFlowCale
                                 eventColumnWith: eventColumnWidth,
                                 showMoreOnRowButton: widget.config.showMoreOnRowButton,
                                 moreOnRowButton: widget.config.moreOnRowButton,
+                                defaultEventDuration: widget.config.defaultEventDuration,
                                 cropBottomEvents: widget.config.cropBottomEvents,
                                 timeStart: widget.config.timeStart,
                                 totalHeight: totalHeight,
@@ -134,6 +136,7 @@ class _OverFlowCalendarDayViewState<T extends Object> extends State<OverFlowCale
                                 timeStart: widget.config.timeStart,
                                 overflowEvents: _overflowEvents,
                                 overflowItemBuilder: widget.overflowItemBuilder!,
+                                defaultEventDuration: widget.config.defaultEventDuration,
                                 cropBottomEvents: widget.config.cropBottomEvents,
                                 timeEnd: widget.config.timeEnd,
                               ),
