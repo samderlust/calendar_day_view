@@ -161,6 +161,10 @@ typedef MultiColumnItemBuilder<T extends Object> = Widget Function(
 ///
 /// [startOfDay] and [endOfDay] are the visible time bounds; events outside
 /// the range are typically filtered out.
+///
+/// Events without an `end` arrive with one already set from
+/// [DayViewConfig.defaultEventDuration]; return them as received and the
+/// view maps them back to your original events.
 typedef OverlapStrategy<T extends Object> = List<ColumnEvent<T>> Function(
   List<DayEvent<T>> events, {
   DateTime? startOfDay,

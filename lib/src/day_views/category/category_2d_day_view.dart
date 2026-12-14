@@ -454,6 +454,7 @@ class _CellLayout<T extends Object> {
     required Duration defaultEventDuration,
   }) {
     final columnOf = {for (var i = 0; i < categories.length; i++) categories[i].id: i + 1};
+    assert(columnOf.length == categories.length, 'EventCategory ids must be unique: events are placed in a column by categoryId.');
     final cells = <(int, int), List<CategorizedDayEvent<T>>>{};
     for (final event in events) {
       final column = columnOf[event.categoryId];

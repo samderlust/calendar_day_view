@@ -2,6 +2,7 @@
 import 'package:calendar_day_view/calendar_day_view.dart';
 import 'package:calendar_day_view/src/utils/events_utils.dart';
 import 'package:calendar_day_view/src/utils/multi_column_utils.dart';
+import 'package:calendar_day_view/src/widgets/time_row_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -70,11 +71,6 @@ void main() {
       ));
       expect(seen?.maxHeight, 75);
     });
-  });
-
-  test('overflow and eventOnly factories require an itemBuilder', () {
-    expect(() => CalendarDayView.overflow<String>(events: const [], config: OverFlowDayViewConfig(currentDate: start)), throwsArgumentError);
-    expect(() => CalendarDayView.eventOnly<String>(events: const [], config: EventDayViewConfig(currentDate: start)), throwsArgumentError);
   });
 
   group('category spanEventsAcrossRows (#20)', () {
@@ -293,6 +289,92 @@ void main() {
       tapSemantics(tester, 'Room A, 08:00');
       expect(tapped?.$2, DateTime(2026, 1, 1, 8));
       handle.dispose();
+    });
+  });
+
+  group('review fixes', () {
+    final day = DateTime(2026, 1, 1);
+
+    testWidgets('default dividers stay off the time column in RTL', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: CalendarDayView.overflow<String>(
+            events: const [],
+            itemBuilder: (context, constraints, index, event) => const SizedBox(),
+            config: OverFlowDayViewConfig(currentDate: day, showCurrentTimeLine: false, decoration: const DayViewDecoration(timeColumnPosition: TimeColumnPosition.left)),
+          ),
+        ),
+      ));
+      final divider = tester.getRect(find.byType(Divider).first);
+      expect(divider.left, 70 + 3);
+      expect(divider.right, 800);
+    });
+
+    testWidgets('time labels follow the 24-hour setting without MaterialLocalizations', (tester) async {
+      late String label;
+      await tester.pumpWidget(MediaQuery(
+        data: const MediaQueryData(alwaysUse24HourFormat: true),
+        child: Builder(builder: (context) {
+          label = formatTimeLabel(context, DateTime(2026, 1, 1, 13), null);
+          return const SizedBox();
+        }),
+      ));
+      expect(label, '13:00');
+    });
+
+    testWidgets('in-row event tiles keep their own semantics inside a tappable row', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: CalendarDayView.inRow<String>(
+            events: [DayEvent(value: 'Standup', start: DateTime(2026, 1, 1, 9), end: DateTime(2026, 1, 1, 9, 30))],
+            onTimeTap: (_) {},
+            itemBuilder: (context, constraints, index, event) => TextButton(onPressed: () {}, child: Text(event.value)),
+            config: InRowDayViewConfig(currentDate: day, time12: false, showCurrentTimeLine: false, startOfDay: const TimeOfDay(hour: 8, minute: 0)),
+          ),
+        ),
+      ));
+      expect(tester.getSemantics(find.bySemanticsLabel('Standup')), isSemantics(label: 'Standup', isButton: true, hasTapAction: true));
+      final rowNodes = find.semantics.byLabel('09:00').evaluate();
+      expect(rowNodes.any((node) => isSemantics(isButton: true, hasTapAction: true).matches(node, {})), isTrue, reason: 'the row stays a tappable button');
+      expect(rowNodes.any((node) => node.label.contains('Standup')), isFalse, reason: 'the tile is not merged into the row');
+      handle.dispose();
+    });
+
+    testWidgets('a custom overlapStrategy sees concrete ends and the view keeps the original events', (tester) async {
+      final seen = <DayEvent<String>>[];
+      final built = <DayEvent<String>>[];
+      final openEnded = DayEvent<String>(value: 'open', start: DateTime(2026, 1, 1, 9));
+      List<ColumnEvent<String>> strategy(List<DayEvent<String>> events, {DateTime? startOfDay, DateTime? endOfDay}) {
+        seen.addAll(events);
+        return [for (final e in events) ColumnEvent(event: e, column: 0, totalColumns: 1)];
+      }
+
+      await tester.pumpWidget(MaterialApp(
+        home: CalendarDayView.multiColumn<String>(
+          events: [openEnded],
+          itemBuilder: (context, constraints, event, column, total) {
+            built.add(event);
+            return const SizedBox();
+          },
+          config: MultiColumnDayViewConfig<String>(currentDate: day, showCurrentTimeLine: false, defaultEventDuration: const Duration(minutes: 45), overlapStrategy: strategy),
+        ),
+      ));
+      expect(seen.single.end, DateTime(2026, 1, 1, 9, 45));
+      expect(identical(built.single, openEnded), isTrue);
+    });
+
+    testWidgets('duplicate category ids fail an assert', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: CalendarDayView.category<String>(
+          events: const [],
+          categories: const [EventCategory(id: 'a', name: 'A'), EventCategory(id: 'a', name: 'Also A')],
+          itemBuilder: (context, constraints, category, time, event) => const SizedBox(),
+          config: CategoryDayViewConfig(currentDate: day, showCurrentTimeLine: false),
+        ),
+      ));
+      expect(tester.takeException(), isA<AssertionError>());
     });
   });
 }

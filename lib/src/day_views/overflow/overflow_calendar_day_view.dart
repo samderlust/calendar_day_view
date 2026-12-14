@@ -18,10 +18,10 @@ class OverFlowCalendarDayView<T extends Object> extends StatefulWidget implement
   const OverFlowCalendarDayView({
     super.key,
     required this.events,
-    this.overflowItemBuilder,
+    required this.overflowItemBuilder,
     this.onTimeTap,
     required this.config,
-  }) : assert(overflowItemBuilder != null, 'overflowItemBuilder is required to render events');
+  });
 
   final OverFlowDayViewConfig config;
 
@@ -29,7 +29,7 @@ class OverFlowCalendarDayView<T extends Object> extends StatefulWidget implement
   final List<DayEvent<T>> events;
 
   /// builder for single event. Required in practice.
-  final DayViewItemBuilder<T>? overflowItemBuilder;
+  final DayViewItemBuilder<T> overflowItemBuilder;
 
   /// allow user to tap on Day view
   final OnTimeTap? onTimeTap;
@@ -118,7 +118,7 @@ class _OverFlowCalendarDayViewState<T extends Object> extends State<OverFlowCale
                         child: widget.config.renderRowAsListView
                             ? OverFlowListViewRowView(
                                 overflowEvents: _overflowEvents,
-                                overflowItemBuilder: widget.overflowItemBuilder!,
+                                overflowItemBuilder: widget.overflowItemBuilder,
                                 heightUnit: widget.config.heightPerMin,
                                 eventColumnWith: eventColumnWidth,
                                 showMoreOnRowButton: widget.config.showMoreOnRowButton,
@@ -135,7 +135,7 @@ class _OverFlowCalendarDayViewState<T extends Object> extends State<OverFlowCale
                                 timeTitleColumnWidth: eventColumnLeft,
                                 timeStart: widget.config.timeStart,
                                 overflowEvents: _overflowEvents,
-                                overflowItemBuilder: widget.overflowItemBuilder!,
+                                overflowItemBuilder: widget.overflowItemBuilder,
                                 defaultEventDuration: widget.config.defaultEventDuration,
                                 cropBottomEvents: widget.config.cropBottomEvents,
                                 timeEnd: widget.config.timeEnd,

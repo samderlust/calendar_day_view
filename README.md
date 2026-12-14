@@ -15,6 +15,8 @@ A powerful and customizable Flutter library for displaying calendar events in da
 
 Run `dart fix --apply` first: it renames the configs and builder parameters for you.
 
+`dart fix` cannot change a builder's parameters: in `category` and `categoryOverflow` item builders, add the `context` parameter at the front by hand.
+
 | Before (v6) | After (v7) |
 |-------------|------------|
 | `DavViewConfig`, `CategoryDavViewConfig` | `DayViewConfig`, `CategoryDayViewConfig` |

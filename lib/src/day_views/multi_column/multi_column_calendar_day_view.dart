@@ -194,9 +194,26 @@ class _MultiColumnCalendarDayViewState<T extends Object> extends State<MultiColu
 
   List<ColumnEvent<T>> _layoutDay(DateTime start, DateTime end) {
     final strategy = config.overlapStrategy;
-    return strategy != null
-        ? strategy(widget.events, startOfDay: start, endOfDay: end)
-        : assignColumns<T>(widget.events, startOfDay: start, endOfDay: end, defaultEventDuration: config.defaultEventDuration);
+    if (strategy == null) return assignColumns<T>(widget.events, startOfDay: start, endOfDay: end, defaultEventDuration: config.defaultEventDuration);
+
+    // Custom strategies see concrete ends: events without one get
+    // defaultEventDuration, then the results are mapped back to the
+    // caller's events.
+    final originals = Map<DayEvent<T>, DayEvent<T>>.identity();
+    final input = <DayEvent<T>>[];
+    for (final event in widget.events) {
+      if (event.end != null) {
+        input.add(event);
+        continue;
+      }
+      final withEnd = event.copyWith(end: event.endOr(config.defaultEventDuration));
+      originals[withEnd] = event;
+      input.add(withEnd);
+    }
+    return [
+      for (final ce in strategy(input, startOfDay: start, endOfDay: end))
+        originals.containsKey(ce.event) ? ColumnEvent(event: originals[ce.event]!, column: ce.column, totalColumns: ce.totalColumns) : ce,
+    ];
   }
 
   void _layoutAllDay(List<DateTime> dates, List<DayEvent<T>> allDay) {

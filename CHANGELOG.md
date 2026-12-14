@@ -5,8 +5,8 @@ API cleanup, the long-requested category row span (#20), drag and drop, a multi-
 ### Breaking changes
 
 - [BREAKING] rename `DavViewConfig` → `DayViewConfig` and `CategoryDavViewConfig` → `CategoryDayViewConfig`. The old names remain as deprecated typedefs until 8.0.0.
-- [BREAKING] builder parameters are now `itemBuilder` in every factory: `overflow(overflowItemBuilder:)` and `eventOnly(eventDayViewItemBuilder:)` are deprecated aliases; `category(eventBuilder:)` and `categoryOverflow(eventBuilder:)` are renamed.
-- [BREAKING] `CategoryDayViewEventBuilder` now receives `BuildContext` first: `(context, constraints, category, time, event)`.
+- [BREAKING] builder parameters are now a required `itemBuilder` in every factory: `overflow(overflowItemBuilder:)`, `eventOnly(eventDayViewItemBuilder:)`, `category(eventBuilder:)` and `categoryOverflow(eventBuilder:)` are renamed (`dart fix` migrates them).
+- [BREAKING] `CategoryDayViewEventBuilder` now receives `BuildContext` first: `(context, constraints, category, time, event)`. `dart fix` renames the parameter but cannot change your function: add `context` at the front by hand.
 - [BREAKING] concrete view widgets (`OverFlowCalendarDayView`, `CategoryDayView`, `CategoryOverflowDayView`, `InRowCalendarDayView`, `EventCalendarDayView`, `MultiColumnCalendarDayView`, `InRowEventRowWidget`) are no longer exported. Build views with the `CalendarDayView.*()` factories.
 - [BREAKING] `DayViewConfig.time12` is now `bool?` and defaults to `null`: default labels follow the app locale and the device 24-hour setting (e.g. `7:00 AM` in `en_US`). Pass `time12: true` / `false` to keep the fixed `07:00 AM` / `07:00` format.
 - [BREAKING] `DayViewDecoration.timeColumnPosition` defaults to the new `TimeColumnPosition.start`, which puts the time column on the right in RTL apps. Use `TimeColumnPosition.left` to keep it on the left everywhere.
@@ -32,6 +32,11 @@ API cleanup, the long-requested category row span (#20), drag and drop, a multi-
 
 - events that start before `startOfDay` but end inside the visible range (e.g. crossing midnight) were dropped; overflow, multi-column and category views now draw their visible part from the top
 - in-row view rows scrolled over `DayViewDecoration.header` instead of being clipped below it
+- default dividers indented on the wrong side in right-to-left apps
+- without `MaterialLocalizations`, default time labels ignored the device 24-hour setting
+- in-row rows with `onTimeTap` merged their event tiles into the row's screen reader label; tiles now keep their own semantics
+- a custom `overlapStrategy` now receives events without an `end` with one set from `defaultEventDuration`, so it lays them out like the default strategy does
+- duplicate `EventCategory` ids now fail an assert in debug builds instead of silently sharing one column
 - time-row taps fire on tap-up, so a long press or a scroll no longer also counts as a tap
 
 ### Migration

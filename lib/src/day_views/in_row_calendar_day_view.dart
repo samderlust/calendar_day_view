@@ -186,7 +186,11 @@ class InRowEventRowWidget<T extends Object> extends StatelessWidget {
   Widget _buildEventsArea(BuildContext context) {
     final events = rowEvents.toList();
     return Expanded(
+      // Own node with explicit children, so event tiles keep their own
+      // semantics instead of merging into the row's button label.
       child: Semantics(
+        container: true,
+        explicitChildNodes: true,
         button: onTimeTap != null,
         onTap: onTimeTap == null ? null : () => onTimeTap!(time),
         label: onTimeTap == null ? null : formatTimeLabel(context, time, config.time12),

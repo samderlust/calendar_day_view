@@ -17,11 +17,9 @@ DateTime roundedTapTime(DateTime rowTime, double dy, DayViewConfig config) {
 String formatTimeLabel(BuildContext context, DateTime time, bool? time12) {
   if (time12 != null) return time12 ? time.hourDisplay12 : time.hourDisplay24;
   final localizations = Localizations.of<MaterialLocalizations>(context, MaterialLocalizations);
-  if (localizations == null) return time.hourDisplay12;
-  return localizations.formatTimeOfDay(
-    TimeOfDay.fromDateTime(time),
-    alwaysUse24HourFormat: MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false,
-  );
+  final use24 = MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false;
+  if (localizations == null) return use24 ? time.hourDisplay24 : time.hourDisplay12;
+  return localizations.formatTimeOfDay(TimeOfDay.fromDateTime(time), alwaysUse24HourFormat: use24);
 }
 
 /// The user's [DayViewDecoration.timeLabel] or the default text label.
@@ -47,12 +45,11 @@ Widget buildTimeRowDivider(BuildContext context, DayViewConfig config, DateTime 
   }
   final indent = decoration.effectiveTimeColumnWidth + 3;
   final position = decoration.resolveTimeColumnPosition(Directionality.of(context));
-  return Divider(
-    color: decoration.dividerColor ?? Colors.amber,
-    height: 0,
-    thickness: thickness ?? (time.minute == 0 ? 1 : .5),
-    indent: position == TimeColumnPosition.left ? indent : 0,
-    endIndent: position == TimeColumnPosition.right ? indent : 0,
+  // Physical padding: Divider.indent is directional, but the resolved
+  // position is already physical.
+  return Padding(
+    padding: EdgeInsets.only(left: position == TimeColumnPosition.left ? indent : 0, right: position == TimeColumnPosition.right ? indent : 0),
+    child: Divider(color: decoration.dividerColor ?? Colors.amber, height: 0, thickness: thickness ?? (time.minute == 0 ? 1 : .5)),
   );
 }
 
