@@ -9,28 +9,6 @@
 
 A powerful and customizable Flutter library for displaying calendar events in day view format. Perfect for applications requiring detailed daily event visualization.
 
-## 🆕 What's New in v6.1.0
-
-A bug-fix and polish release. No breaking changes.
-
-- **Last row no longer missing** — with the default `endOfDay` of 18:59, the 18:00 row is now drawn (previously the grid stopped at 17:00 and late events fell below it)
-- **Views size from their parent** — overflow, multi-column and category views use the space they are given instead of the full screen width, so they work in split views, side panels and dialogs
-- **In-row view** — each event appears once, in the row where it starts (`[row, row + timeGap)`); `onTimeTap` now reports the tapped time rounded to 5 minutes, and empty space in a row is tappable
-- **Current time line** — starts at the event column for every `timeColumnPosition`, only shows on the matching date, keeps ticking when `showCurrentTimeLine` is switched on after the first build, and updates on the minute boundary
-- **Category views**
-  - `showCurrentTimeLine` and `scrollToCurrentTime` now work (vertical scroll uses `CategoryDayViewController.verticalScrollController` when given)
-  - `evenRowColor`, `oddRowColor`, `verticalDivider`, `horizontalDivider`, `headerDecoration` (whole header row), `physics`, `decoration.dividerColor` and `decoration.timeTextColor` are now applied
-  - all categories fit the width when `allowHorizontalScroll` is false
-  - overflow cells place events at the right offset for any `timeGap`, and honor `showAllEventsInCell`
-  - cells built with `emptyTileBuilder` still fire `onTimeTap`
-  - `CategoryDayViewController.dispose()` no longer disposes scroll controllers you passed in; tab navigation is clamped to the scroll range
-- **Overflow view** — `moreOnRowButton` is used; events starting before `startOfDay` are skipped consistently; `cropBottomEvents` applies to every row
-- **Event-only view** — events on different days are no longer merged into one time slot
-- **Models** — `CategorizedDayEvent.copyWith` keeps the category; `DayEvent.compare` returns 0 for equal starts; equality between `DayEvent` and `CategorizedDayEvent` is symmetric
-- `decoration.timeTextColor` now works in every view; `InRowDayViewConfig` has a `const` constructor
-
-See the [Changelog](CHANGELOG.md) for the full list.
-
 ## 🚨 Breaking Changes in v6.0.0
 
 ### Migration from v5.x
@@ -78,23 +56,7 @@ OverFlowDayViewConfig(
 
 Properties moved to `DayViewDecoration`: `timeColumnWidth`, `timeTextStyle`, `timeTextColor`, `dividerColor`, `currentTimeLineColor`, `timeLabel` (was `timeLabelBuilder`), `currentTimeLine` (was `currentTimeLineBuilder`), `rowBackground` (was `timeRowBackgroundBuilder`), `divider` (was `dividerBuilder`). The same decoration can be reused across multiple views for consistent branding.
 
-### What's New in v6.0.0
-
-- **Auto-scroll to current time** — set `scrollToCurrentTime: true` in config to auto-scroll on load (overflow, multi-column and in-row views; category views from v6.1.0)
-- **Custom current time line** — use `currentTimeLine` in `DayViewDecoration` to fully customize the current time indicator
-- **Show all events in category cell** — set `showAllEventsInCell: true` in `CategoryDavViewConfig` to display all events horizontally instead of only the first
-- **Empty tile builder** — use `emptyTileBuilder` in category views to customize empty cells
-- **Null end time safety** — overflow views now default to 30 min duration for events without an end time instead of crashing
-- **Multi-Column Day View** — new Google Calendar-style layout where overlapping events are placed side-by-side in columns with smart column reuse
-- **Config consolidation** — `cropBottomEvents` moved to base `DavViewConfig`, available to all views without duplication
-- **Time row background builder** — use `rowBackground` in `DayViewDecoration` to shade specific time ranges (lunch break, working hours, unavailable blocks) in overflow, multi-column, and in-row views
-- **Divider builder** — use `divider` in `DayViewDecoration` for custom dividers per row (dashed lines, per-row thickness, hide specific dividers)
-- **`DayViewDecoration`** — new visual decoration class groups all styling and builder callbacks. Reusable across view types for shared theming
-- **Time column position** — `timeColumnPosition: TimeColumnPosition.left | .right | .none` in decoration for flexible layouts
-- **Header / footer builders** — `header` and `footer` in decoration for custom widgets above/below the time grid
-- **Custom overlap strategy** — `overlapStrategy` on `MultiColumnDayViewConfig<T>` for custom multi-column layout algorithms
-
-For full details, see the [Changelog](CHANGELOG.md).
+For new features, bug fixes and full release notes, see the [Changelog](CHANGELOG.md).
 
 ## 📱 Live Demo
 
