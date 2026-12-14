@@ -188,7 +188,7 @@ CalendarDayView.category(
   emptyTileBuilder: (constraints, category, time) {
     return Center(child: Text('Available'));
   },
-  eventBuilder: (constraints, category, _, event) => YourEventWidget(),
+  itemBuilder: (context, constraints, category, _, event) => YourEventWidget(),
 );
 ```
 
@@ -210,7 +210,7 @@ CalendarDayView.overflow(
   ),
   onTimeTap: (time) => handleTimeTap(time),
   events: UnmodifiableListView(events),
-  overflowItemBuilder: (context, constraints, itemIndex, event) => YourEventWidget(),
+  itemBuilder: (context, constraints, itemIndex, event) => YourEventWidget(),
 );
 ```
 
@@ -225,7 +225,7 @@ CalendarDayView.eventOnly(
     currentDate: DateTime.now(),
   ),
   events: events,
-  eventDayViewItemBuilder: (context, event) => YourEventWidget(),
+  itemBuilder: (context, event) => YourEventWidget(),
 );
 ```
 

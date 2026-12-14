@@ -27,7 +27,7 @@ void main() {
             heightPerMin: 1,
           ),
           events: events,
-          overflowItemBuilder: (context, constraints, itemIndex, event) {
+          itemBuilder: (context, constraints, itemIndex, event) {
             return Container(
               constraints: constraints,
               color: Colors.blue,
@@ -53,7 +53,7 @@ void main() {
             heightPerMin: 1,
           ),
           events: events,
-          overflowItemBuilder: (context, constraints, itemIndex, event) {
+          itemBuilder: (context, constraints, itemIndex, event) {
             return Container(
               constraints: constraints,
               color: Colors.blue,

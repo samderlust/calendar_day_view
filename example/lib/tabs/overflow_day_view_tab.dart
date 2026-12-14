@@ -65,7 +65,7 @@ class OverflowDayViewTab extends HookWidget {
           }
         },
         events: UnmodifiableListView(events),
-        overflowItemBuilder: (context, constraints, itemIndex, event) {
+        itemBuilder: (context, constraints, itemIndex, event) {
           return GestureDetector(
             onTap: () {
               ScaffoldMessenger.of(context).hideCurrentSnackBar();

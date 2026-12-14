@@ -39,7 +39,7 @@ class EventDayViewTab extends HookWidget {
           ),
         ),
         events: events,
-        eventDayViewItemBuilder: (context, index, event) {
+        itemBuilder: (context, index, event) {
           return Container(
             decoration: BoxDecoration(
               color: index % 2 == 0 ? colorScheme.tertiaryContainer : colorScheme.secondaryContainer,

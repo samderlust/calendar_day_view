@@ -41,7 +41,7 @@ void main() {
             CategorizedDayEvent(categoryId: 'c', value: 'E1', start: at(10, 45), end: at(11, 0)),
             CategorizedDayEvent(categoryId: 'c', value: 'E2', start: at(10, 50), end: at(11, 0)),
           ],
-          eventBuilder: (constraints, category, time, event) => Text(event.value),
+          itemBuilder: (context, constraints, category, time, event) => Text(event.value),
         ),
       ),
     ));
@@ -74,7 +74,7 @@ void main() {
       home: CalendarDayView.overflow<String>(
         config: OverFlowDayViewConfig(currentDate: d, renderRowAsListView: true, showMoreOnRowButton: true, moreOnRowButton: const Text('MORE')),
         events: [DayEvent(value: 'a', start: at(9), end: at(10))],
-        overflowItemBuilder: (c, cons, i, e) => SizedBox(width: 50, child: Text(e.value)),
+        itemBuilder: (c, cons, i, e) => SizedBox(width: 50, child: Text(e.value)),
       ),
     ));
     expect(find.text('MORE'), findsOneWidget);
@@ -107,7 +107,7 @@ void main() {
           config: CategoryDayViewConfig(currentDate: d),
           categories: [for (var i = 1; i <= 5; i++) EventCategory(id: '$i', name: 'Cat $i')],
           events: const [],
-          eventBuilder: (constraints, category, time, event) => const SizedBox(),
+          itemBuilder: (context, constraints, category, time, event) => const SizedBox(),
         ),
       ),
     ));
@@ -124,7 +124,7 @@ void main() {
           events: const [],
           onTimeTap: (c, t) => tapped = true,
           emptyTileBuilder: (constraints, category, time) => const Text('free'),
-          eventBuilder: (constraints, category, time, event) => const SizedBox(),
+          itemBuilder: (context, constraints, category, time, event) => const SizedBox(),
         ),
       ),
     ));
@@ -209,7 +209,7 @@ void main() {
           DayEvent(value: 'today', start: at(9)),
           DayEvent(value: 'tomorrow', start: DateTime(2024, 1, 2, 9)),
         ],
-        eventDayViewItemBuilder: (c, i, e) => Text(e.value),
+        itemBuilder: (c, i, e) => Text(e.value),
       ),
     ));
     final y1 = tester.getTopLeft(find.text('today')).dy;

@@ -71,4 +71,9 @@ void main() {
       expect(seen?.maxHeight, 75);
     });
   });
+
+  test('overflow and eventOnly factories require an itemBuilder', () {
+    expect(() => CalendarDayView.overflow<String>(events: const [], config: OverFlowDayViewConfig(currentDate: start)), throwsArgumentError);
+    expect(() => CalendarDayView.eventOnly<String>(events: const [], config: EventDayViewConfig(currentDate: start)), throwsArgumentError);
+  });
 }

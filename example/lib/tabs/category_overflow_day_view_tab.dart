@@ -47,7 +47,7 @@ class CategoryOverflowDayViewTab extends HookWidget {
               onTimeTap: (category, time) {
                 addEventOnClick?.call(category, time);
               },
-              eventBuilder: (constraints, category, time, event) => GestureDetector(
+              itemBuilder: (context, constraints, category, time, event) => GestureDetector(
                 onTap: () => debugPrint('event: $event'),
                 child: Container(
                   constraints: constraints,

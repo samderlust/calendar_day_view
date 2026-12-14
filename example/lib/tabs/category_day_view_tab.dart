@@ -52,7 +52,7 @@ class CategoryDayViewTab extends HookWidget {
                 debugPrint('Category: $category  Time: $time');
                 addEventOnClick?.call(category, time);
               },
-              eventBuilder: (constraints, category, _, event) => GestureDetector(
+              itemBuilder: (context, constraints, category, _, event) => GestureDetector(
                 onTap: () => debugPrint('$event'),
                 child: Container(
                   constraints: constraints,

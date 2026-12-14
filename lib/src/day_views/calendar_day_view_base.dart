@@ -29,21 +29,25 @@ abstract class CalendarDayView<T extends Object> extends Widget {
   /// either as fixed-width columns or as horizontally scrollable lists
   /// (see [OverFlowDayViewConfig.renderRowAsListView]).
   ///
-  /// [overflowItemBuilder] is required in practice — it is called for each
-  /// event tile. [onTimeTap] is optional and fires when the user taps an
-  /// empty area of the time grid.
+  /// [itemBuilder] is called for each event tile and must be provided
+  /// (or the deprecated [overflowItemBuilder]). [onTimeTap] is optional and
+  /// fires when the user taps an empty area of the time grid.
   static CalendarDayView<T> overflow<T extends Object>({
     required List<DayEvent<T>> events,
-    DayViewItemBuilder<T>? overflowItemBuilder,
+    DayViewItemBuilder<T>? itemBuilder,
+    @Deprecated('Renamed to itemBuilder. Will be removed in 8.0.0.') DayViewItemBuilder<T>? overflowItemBuilder,
     OnTimeTap? onTimeTap,
     required OverFlowDayViewConfig config,
-  }) =>
-      OverFlowCalendarDayView<T>(
-        events: events,
-        overflowItemBuilder: overflowItemBuilder,
-        onTimeTap: onTimeTap,
-        config: config,
-      );
+  }) {
+    final builder = itemBuilder ?? overflowItemBuilder;
+    if (builder == null) throw ArgumentError.notNull('itemBuilder');
+    return OverFlowCalendarDayView<T>(
+      events: events,
+      overflowItemBuilder: builder,
+      onTimeTap: onTimeTap,
+      config: config,
+    );
+  }
 
   /// Creates a [CategoryDayView] — a 2D grid where each column represents
   /// an [EventCategory] and each row is a fixed time slot.
@@ -59,7 +63,7 @@ abstract class CalendarDayView<T extends Object> extends Widget {
     required CategoryDayViewConfig config,
     required List<CategorizedDayEvent<T>> events,
     required List<EventCategory> categories,
-    required CategoryDayViewEventBuilder<T> eventBuilder,
+    required CategoryDayViewEventBuilder<T> itemBuilder,
     CategoryDayViewController? controller,
     CategoryDayViewTileTap? onTimeTap,
     CategoryEmptyTileBuilder? emptyTileBuilder,
@@ -68,7 +72,7 @@ abstract class CalendarDayView<T extends Object> extends Widget {
         config: config,
         events: events,
         categories: categories,
-        eventBuilder: eventBuilder,
+        eventBuilder: itemBuilder,
         onTimeTap: onTimeTap,
         emptyTileBuilder: emptyTileBuilder,
         controller: controller,
@@ -83,7 +87,7 @@ abstract class CalendarDayView<T extends Object> extends Widget {
     CategoryDayViewController? controller,
     required List<CategorizedDayEvent<T>> events,
     required List<EventCategory> categories,
-    required CategoryDayViewEventBuilder<T> eventBuilder,
+    required CategoryDayViewEventBuilder<T> itemBuilder,
     CategoryDayViewTileTap? onTimeTap,
     CategoryEmptyTileBuilder? emptyTileBuilder,
     required CategoryDayViewConfig config,
@@ -93,7 +97,7 @@ abstract class CalendarDayView<T extends Object> extends Widget {
         config: config,
         events: events,
         categories: categories,
-        eventBuilder: eventBuilder,
+        eventBuilder: itemBuilder,
         onTimeTap: onTimeTap,
         emptyTileBuilder: emptyTileBuilder,
       );
@@ -126,16 +130,20 @@ abstract class CalendarDayView<T extends Object> extends Widget {
   /// by start time. Set [EventDayViewConfig.showHourly] to group by hour.
   static CalendarDayView<T> eventOnly<T extends Object>({
     required List<DayEvent<T>> events,
-    required EventDayViewItemBuilder<T> eventDayViewItemBuilder,
+    EventDayViewItemBuilder<T>? itemBuilder,
+    @Deprecated('Renamed to itemBuilder. Will be removed in 8.0.0.') EventDayViewItemBuilder<T>? eventDayViewItemBuilder,
     IndexedWidgetBuilder? itemSeparatorBuilder,
     required EventDayViewConfig config,
-  }) =>
-      EventCalendarDayView(
-        itemSeparatorBuilder: itemSeparatorBuilder,
-        events: events,
-        eventDayViewItemBuilder: eventDayViewItemBuilder,
-        config: config,
-      );
+  }) {
+    final builder = itemBuilder ?? eventDayViewItemBuilder;
+    if (builder == null) throw ArgumentError.notNull('itemBuilder');
+    return EventCalendarDayView(
+      itemSeparatorBuilder: itemSeparatorBuilder,
+      events: events,
+      eventDayViewItemBuilder: builder,
+      config: config,
+    );
+  }
 
   /// Creates a [MultiColumnCalendarDayView] — a Google Calendar-style
   /// layout where overlapping events are placed side-by-side in columns.

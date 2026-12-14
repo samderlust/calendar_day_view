@@ -46,11 +46,13 @@ typedef OnTimeTap = void Function(DateTime time);
 /// Builder for a single event cell in the category views
 /// ([CategoryDayView] / [CategoryOverflowDayView]).
 ///
+/// - [context] is the cell's build context
 /// - [constraints] is the box the cell should fit into
 /// - [category] is the column this event belongs to
 /// - [time] is the row start time
 /// - [event] is the categorized event to render
 typedef CategoryDayViewEventBuilder<T extends Object> = Widget Function(
+  BuildContext context,
   BoxConstraints constraints,
   EventCategory category,
   DateTime time,

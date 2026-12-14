@@ -44,7 +44,7 @@ void main() {
         ),
       ];
 
-      eventBuilder = (constraints, category, time, event) {
+      eventBuilder = (context, constraints, category, time, event) {
         return Container(
           color: Colors.blue,
           child: Center(

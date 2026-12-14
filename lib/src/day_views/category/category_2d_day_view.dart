@@ -282,7 +282,7 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
     } else if (widget.overflow) {
       child = _buildOverflowEventCell(cellEvents, category, time, tileWidth);
     } else if (config.showAllEventsInCell && cellEvents.length > 1) {
-      child = _buildMultiEventCell(cellEvents, category, time, tileWidth);
+      child = _buildMultiEventCell(context, cellEvents, category, time, tileWidth);
     } else {
       child = Container(
         constraints: BoxConstraints(
@@ -292,6 +292,7 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
           maxHeight: config.rowHeight,
         ),
         child: widget.eventBuilder(
+          context,
           BoxConstraints(maxWidth: tileWidth, maxHeight: config.rowHeight),
           category,
           time,
@@ -354,7 +355,7 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
               left: i * width,
               child: Container(
                 constraints: constraints,
-                child: widget.eventBuilder(constraints, category, time, event),
+                child: widget.eventBuilder(context, constraints, category, time, event),
               ),
             );
           }),
@@ -362,7 +363,7 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
     );
   }
 
-  Widget _buildMultiEventCell(List<CategorizedDayEvent<T>> cellEvents, EventCategory category, DateTime time, double tileWidth) {
+  Widget _buildMultiEventCell(BuildContext context, List<CategorizedDayEvent<T>> cellEvents, EventCategory category, DateTime time, double tileWidth) {
     final perEventWidth = tileWidth / cellEvents.length;
     return Row(
       children: cellEvents.map((event) {
@@ -373,7 +374,7 @@ class _CategoryTableViewState<T extends Object> extends State<_CategoryTableView
         return SizedBox(
           width: perEventWidth,
           height: config.rowHeight,
-          child: widget.eventBuilder(constraints, category, time, event),
+          child: widget.eventBuilder(context, constraints, category, time, event),
         );
       }).toList(),
     );
