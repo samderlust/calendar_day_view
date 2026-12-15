@@ -1,3 +1,7 @@
+## 7.0.0-beta.3
+
+- Allow `two_dimensional_scrollables` 0.4 and 0.5 (was `^0.3.3`); 0.3.3 and later 0.3.x still work.
+
 ## 7.0.0-beta.2
 
 - README screenshots now load on pub.dev.
