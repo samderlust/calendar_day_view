@@ -46,11 +46,13 @@ typedef OnTimeTap = void Function(DateTime time);
 /// Builder for a single event cell in the category views
 /// ([CategoryDayView] / [CategoryOverflowDayView]).
 ///
+/// - [context] is the cell's build context
 /// - [constraints] is the box the cell should fit into
 /// - [category] is the column this event belongs to
 /// - [time] is the row start time
 /// - [event] is the categorized event to render
 typedef CategoryDayViewEventBuilder<T extends Object> = Widget Function(
+  BuildContext context,
   BoxConstraints constraints,
   EventCategory category,
   DateTime time,
@@ -71,10 +73,16 @@ typedef CategoryDayViewTileTap<T extends Object> = void Function(
 /// multi-column, in-row, and event-only views. The category views always
 /// keep the time column pinned on the left regardless of this value.
 enum TimeColumnPosition {
-  /// Time column on the left (default).
+  /// Time column on the leading side: left in LTR, right in RTL (default).
+  start,
+
+  /// Time column on the trailing side: right in LTR, left in RTL.
+  end,
+
+  /// Time column on the left, whatever the text direction.
   left,
 
-  /// Time column on the right.
+  /// Time column on the right, whatever the text direction.
   right,
 
   /// No time column — labels are hidden and events take the full width.
@@ -84,7 +92,7 @@ enum TimeColumnPosition {
 /// Builder for a custom time label widget shown next to each time row.
 ///
 /// If null, the default label (12h or 24h text based on
-/// [DavViewConfig.time12]) is used.
+/// [DayViewConfig.time12]) is used.
 typedef TimeLabelBuilder = Widget Function(BuildContext context, DateTime time);
 
 /// Simple builder for [DayViewDecoration.header] and
@@ -153,6 +161,10 @@ typedef MultiColumnItemBuilder<T extends Object> = Widget Function(
 ///
 /// [startOfDay] and [endOfDay] are the visible time bounds; events outside
 /// the range are typically filtered out.
+///
+/// Events without an `end` arrive with one already set from
+/// [DayViewConfig.defaultEventDuration]; return them as received and the
+/// view maps them back to your original events.
 typedef OverlapStrategy<T extends Object> = List<ColumnEvent<T>> Function(
   List<DayEvent<T>> events, {
   DateTime? startOfDay,
@@ -170,3 +182,22 @@ typedef CategoryEmptyTileBuilder<T extends Object> = Widget Function(
   EventCategory category,
   DateTime time,
 );
+
+/// Called when the user finishes dragging or resizing [event] in a
+/// multi-column or multi-day view. [newStart] and [newEnd] are snapped to
+/// [MultiColumnDayViewConfig.dragSnapMinutes].
+///
+/// The view does not move the event itself: update your event list.
+typedef OnEventChanged<T extends Object> = void Function(DayEvent<T> event, DateTime newStart, DateTime newEnd);
+
+/// Called when the user long-presses empty space and drags to select a
+/// time range (to create an event). Both ends are snapped to
+/// [MultiColumnDayViewConfig.dragSnapMinutes]; [end] is after [start].
+typedef OnRangeSelected = void Function(DateTime start, DateTime end);
+
+/// Builder for an all-day event bar. [constraints] is the bar's size: one
+/// lane tall and as wide as the days the event covers.
+typedef AllDayItemBuilder<T extends Object> = Widget Function(BuildContext context, BoxConstraints constraints, DayEvent<T> event);
+
+/// Builder for a day column header in the multi-day view.
+typedef DayHeaderBuilder = Widget Function(BuildContext context, DateTime date, bool isToday);

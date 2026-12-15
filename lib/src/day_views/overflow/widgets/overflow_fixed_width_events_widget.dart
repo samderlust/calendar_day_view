@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../extensions/date_time_extension.dart';
+import '../../../extensions/day_event_layout_extension.dart';
 import '../../../models/day_event.dart';
 import '../../../models/overflow_event.dart';
 import '../../../models/typedef.dart';
@@ -16,6 +17,7 @@ class OverflowFixedWidthEventsWidget<T extends Object> extends StatelessWidget {
     required this.timeStart,
     required this.timeEnd,
     required this.cropBottomEvents,
+    required this.defaultEventDuration,
   });
 
   final List<OverflowEventsRow<T>> overflowEvents;
@@ -26,6 +28,7 @@ class OverflowFixedWidthEventsWidget<T extends Object> extends StatelessWidget {
   final DateTime timeStart;
   final DateTime timeEnd;
   final bool cropBottomEvents;
+  final Duration defaultEventDuration;
 
   @override
   Widget build(BuildContext context) {
@@ -36,10 +39,10 @@ class OverflowFixedWidthEventsWidget<T extends Object> extends StatelessWidget {
       return oEvents.events.asMap().entries.map((entry) {
         final i = entry.key;
         final event = entry.value;
-        final topGap = event.minutesFrom(oEvents.start) * heightUnit;
+        final topGap = event.startFrom(oEvents.start).minuteFrom(oEvents.start) * heightUnit;
 
-        final eventEnd = event.end ?? event.start.add(const Duration(minutes: 30));
-        final tileHeight = (cropBottomEvents && eventEnd.isAfter(timeEnd)) ? (maxHeight - topGap) : (event.durationInMins * heightUnit);
+        final eventEnd = event.endOr(defaultEventDuration);
+        final tileHeight = (cropBottomEvents && eventEnd.isAfter(timeEnd)) ? (maxHeight - topGap) : (event.visibleMinsFrom(timeStart, defaultEventDuration) * heightUnit);
 
         final tileConstraints = BoxConstraints(
           maxHeight: tileHeight,
@@ -50,7 +53,7 @@ class OverflowFixedWidthEventsWidget<T extends Object> extends StatelessWidget {
 
         return Positioned(
           left: timeTitleColumnWidth + i * width,
-          top: event.minutesFrom(timeStart) * heightUnit,
+          top: event.startFrom(timeStart).minuteFrom(timeStart) * heightUnit,
           child: overflowItemBuilder(context, tileConstraints, i, event),
         );
       });

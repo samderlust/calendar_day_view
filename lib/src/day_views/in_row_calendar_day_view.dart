@@ -42,7 +42,7 @@ class InRowCalendarDayView<T extends Object> extends StatefulWidget implements C
 
 class _InRowCalendarDayViewState<T extends Object> extends State<InRowCalendarDayView<T>> with CurrentTimeMixin<InRowCalendarDayView<T>> {
   @override
-  DavViewConfig get dayViewConfig => widget.config;
+  DayViewConfig get dayViewConfig => widget.config;
 
   @override
   void initState() {
@@ -74,7 +74,6 @@ class _InRowCalendarDayViewState<T extends Object> extends State<InRowCalendarDa
             child: LayoutBuilder(builder: (context, constraints) {
               final viewWidth = constraints.maxWidth;
               return ListView.builder(
-                clipBehavior: Clip.none,
                 primary: widget.config.primary,
                 controller: effectiveScrollController,
                 physics: widget.config.physics ?? const ClampingScrollPhysics(),
@@ -147,17 +146,18 @@ class InRowEventRowWidget<T extends Object> extends StatelessWidget {
           if (background != null) background,
           buildTimeRowDivider(context, config, time),
           Row(
+            textDirection: TextDirection.ltr,
             mainAxisSize: MainAxisSize.max,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: _buildRowChildren(context),
           ),
-          if (config.showCurrentTimeLine && currentTime.inTheGap(time, config.timeGap)) _buildCurrentTimeLine(),
+          if (config.showCurrentTimeLine && currentTime.inTheGap(time, config.timeGap)) _buildCurrentTimeLine(context),
         ],
       ),
     );
   }
 
-  Widget _buildCurrentTimeLine() {
+  Widget _buildCurrentTimeLine(BuildContext context) {
     final top = currentTime.minuteFrom(time) * config.heightPerMin;
     final decoration = config.decoration;
     if (decoration.currentTimeLine != null) {
@@ -166,7 +166,7 @@ class InRowEventRowWidget<T extends Object> extends StatelessWidget {
     final timeColumnWidth = decoration.effectiveTimeColumnWidth;
     return CurrentTimeLineWidget(
       top: top,
-      left: decoration.timeColumnPosition == TimeColumnPosition.left ? timeColumnWidth : 0,
+      left: decoration.resolveTimeColumnPosition(Directionality.of(context)) == TimeColumnPosition.left ? timeColumnWidth : 0,
       width: viewWidth - timeColumnWidth,
       color: decoration.currentTimeLineColor,
     );
@@ -186,32 +186,42 @@ class InRowEventRowWidget<T extends Object> extends StatelessWidget {
   Widget _buildEventsArea(BuildContext context) {
     final events = rowEvents.toList();
     return Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapUp: onTimeTap == null ? null : (details) => onTimeTap!(roundedTapTime(time, details.localPosition.dy, config)),
-        child: LayoutBuilder(
-          builder: (context, constrains) {
-            return SizedBox(
-              height: config.rowHeight,
-              child: Builder(
-                builder: (context) {
-                  if (timeRowBuilder != null) {
-                    return timeRowBuilder!(context, constrains, events);
-                  }
-                  if (events.isEmpty) return const SizedBox.shrink();
-                  final tileConstraints = BoxConstraints(
-                    maxHeight: config.rowHeight,
-                    maxWidth: constrains.maxWidth / events.length,
-                  );
-                  return Row(
-                    children: [
-                      for (var i = 0; i < events.length; i++) itemBuilder!(context, tileConstraints, i, events[i]),
-                    ],
-                  );
-                },
-              ),
-            );
-          },
+      // Own node with explicit children, so event tiles keep their own
+      // semantics instead of merging into the row's button label.
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        button: onTimeTap != null,
+        onTap: onTimeTap == null ? null : () => onTimeTap!(time),
+        label: onTimeTap == null ? null : formatTimeLabel(context, time, config.time12),
+        child: GestureDetector(
+          excludeFromSemantics: true,
+          behavior: HitTestBehavior.opaque,
+          onTapUp: onTimeTap == null ? null : (details) => onTimeTap!(roundedTapTime(time, details.localPosition.dy, config)),
+          child: LayoutBuilder(
+            builder: (context, constrains) {
+              return SizedBox(
+                height: config.rowHeight,
+                child: Builder(
+                  builder: (context) {
+                    if (timeRowBuilder != null) {
+                      return timeRowBuilder!(context, constrains, events);
+                    }
+                    if (events.isEmpty) return const SizedBox.shrink();
+                    final tileConstraints = BoxConstraints(
+                      maxHeight: config.rowHeight,
+                      maxWidth: constrains.maxWidth / events.length,
+                    );
+                    return Row(
+                      children: [
+                        for (var i = 0; i < events.length; i++) itemBuilder!(context, tileConstraints, i, events[i]),
+                      ],
+                    );
+                  },
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -219,13 +229,11 @@ class InRowEventRowWidget<T extends Object> extends StatelessWidget {
 
   List<Widget> _buildRowChildren(BuildContext context) {
     final eventsArea = _buildEventsArea(context);
-    switch (config.decoration.timeColumnPosition) {
-      case TimeColumnPosition.left:
-        return [_buildTimeLabel(context), eventsArea];
-      case TimeColumnPosition.right:
-        return [eventsArea, _buildTimeLabel(context)];
-      case TimeColumnPosition.none:
-        return [eventsArea];
-    }
+    // Children are in physical order; the Row is laid out left to right.
+    return switch (config.decoration.resolveTimeColumnPosition(Directionality.of(context))) {
+      TimeColumnPosition.left => [_buildTimeLabel(context), eventsArea],
+      TimeColumnPosition.right => [eventsArea, _buildTimeLabel(context)],
+      _ => [eventsArea],
+    };
   }
 }

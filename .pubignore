@@ -30,6 +30,7 @@ build/
 CLAUDE.md
 TODO.md
 plan/
+screenshots/
 doc/
 
 # --- example: keep lib/ and pubspec.yaml for the pub.dev Example tab ---

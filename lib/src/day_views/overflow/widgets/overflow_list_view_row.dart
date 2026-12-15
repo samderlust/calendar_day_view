@@ -1,7 +1,7 @@
 import 'package:calendar_day_view/src/extensions/date_time_extension.dart';
+import 'package:calendar_day_view/src/extensions/day_event_layout_extension.dart';
 import 'package:flutter/material.dart';
 
-import '../../../models/day_event.dart';
 import '../../../models/overflow_event.dart';
 import '../../../models/typedef.dart';
 import '../../../widgets/background_ignore_pointer.dart';
@@ -19,6 +19,7 @@ class OverFlowListViewRowView<T extends Object> extends StatelessWidget {
     required this.timeStart,
     required this.totalHeight,
     required this.timeTitleColumnWidth,
+    required this.defaultEventDuration,
     this.onTimeTap,
   });
 
@@ -32,6 +33,7 @@ class OverFlowListViewRowView<T extends Object> extends StatelessWidget {
   final DateTime timeStart;
   final double totalHeight;
   final double timeTitleColumnWidth;
+  final Duration defaultEventDuration;
   final Function(DateTime, T)? onTimeTap;
 
   @override
@@ -53,6 +55,7 @@ class OverFlowListViewRowView<T extends Object> extends StatelessWidget {
               showMoreOnRowButton: showMoreOnRowButton,
               moreOnRowButton: moreOnRowButton,
               cropBottomEvents: cropBottomEvents,
+              defaultEventDuration: defaultEventDuration,
             ),
           ),
       ],
@@ -72,8 +75,10 @@ class OverflowListViewRow<T extends Object> extends StatefulWidget {
     required this.ignored,
     required this.totalHeight,
     required this.cropBottomEvents,
+    required this.defaultEventDuration,
   });
 
+  final Duration defaultEventDuration;
   final OverflowEventsRow<T> oEvents;
   final DayViewItemBuilder<T> overflowItemBuilder;
   final double heightUnit;
@@ -152,11 +157,13 @@ class _OverflowListViewRowState<T extends Object> extends State<OverflowListView
             itemBuilder: (context, index) {
               final event = widget.oEvents.events.elementAt(index);
               final width = widget.eventColumnWith / widget.oEvents.events.length;
-              final topGap = event.start.minuteFrom(widget.oEvents.start) * widget.heightUnit;
+              final topGap = event.startFrom(widget.oEvents.start).minuteFrom(widget.oEvents.start) * widget.heightUnit;
 
-              final tilePossibleHeight = (event.durationInMins * widget.heightUnit);
+              final tilePossibleHeight = (event.visibleMinsFrom(widget.oEvents.start, widget.defaultEventDuration) * widget.heightUnit);
 
-              final tileHeight = (maxHeight < (topGap + tilePossibleHeight) && widget.cropBottomEvents) ? (maxHeight - topGap) : (event.durationInMins * widget.heightUnit);
+              final tileHeight = (maxHeight < (topGap + tilePossibleHeight) && widget.cropBottomEvents)
+                  ? (maxHeight - topGap)
+                  : (event.visibleMinsFrom(widget.oEvents.start, widget.defaultEventDuration) * widget.heightUnit);
 
               final tileConstraints = BoxConstraints(
                 maxHeight: tileHeight,

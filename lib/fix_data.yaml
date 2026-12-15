@@ -1,0 +1,59 @@
+# Data for `dart fix`: migrates code from calendar_day_view 6.x to 7.x.
+version: 1
+transforms:
+  - title: 'Rename to DayViewConfig'
+    date: 2026-12-14
+    element:
+      uris: ['package:calendar_day_view/calendar_day_view.dart']
+      typedef: 'DavViewConfig'
+    changes:
+      - kind: 'rename'
+        newName: 'DayViewConfig'
+  - title: 'Rename to CategoryDayViewConfig'
+    date: 2026-12-14
+    element:
+      uris: ['package:calendar_day_view/calendar_day_view.dart']
+      typedef: 'CategoryDavViewConfig'
+    changes:
+      - kind: 'rename'
+        newName: 'CategoryDayViewConfig'
+  - title: 'Rename overflowItemBuilder to itemBuilder'
+    date: 2026-12-14
+    element:
+      uris: ['package:calendar_day_view/calendar_day_view.dart']
+      method: 'overflow'
+      inClass: 'CalendarDayView'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'overflowItemBuilder'
+        newName: 'itemBuilder'
+  - title: 'Rename eventDayViewItemBuilder to itemBuilder'
+    date: 2026-12-14
+    element:
+      uris: ['package:calendar_day_view/calendar_day_view.dart']
+      method: 'eventOnly'
+      inClass: 'CalendarDayView'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'eventDayViewItemBuilder'
+        newName: 'itemBuilder'
+  - title: 'Rename eventBuilder to itemBuilder'
+    date: 2026-12-14
+    element:
+      uris: ['package:calendar_day_view/calendar_day_view.dart']
+      method: 'category'
+      inClass: 'CalendarDayView'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'eventBuilder'
+        newName: 'itemBuilder'
+  - title: 'Rename eventBuilder to itemBuilder'
+    date: 2026-12-14
+    element:
+      uris: ['package:calendar_day_view/calendar_day_view.dart']
+      method: 'categoryOverflow'
+      inClass: 'CalendarDayView'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'eventBuilder'
+        newName: 'itemBuilder'

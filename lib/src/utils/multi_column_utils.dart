@@ -1,9 +1,7 @@
 import 'dart:math';
 
 import '../../calendar_day_view.dart';
-
-/// Default duration in minutes for events with a null `end`.
-const _defaultDurationMinutes = 30;
+import '../extensions/day_event_layout_extension.dart';
 
 /// Assigns events to columns for a multi-column overlap layout.
 ///
@@ -17,8 +15,8 @@ const _defaultDurationMinutes = 30;
 ///    into clusters so they all share the same [ColumnEvent.totalColumns]
 ///    value, producing uniform widths within each cluster.
 ///
-/// Events outside `[startOfDay, endOfDay]` are filtered out. Events with a
-/// null [DayEvent.end] are treated as 30 minutes long.
+/// Events that do not overlap `[startOfDay, endOfDay]` are filtered out. Events with a
+/// null [DayEvent.end] are treated as [defaultEventDuration] long.
 ///
 /// This function is the default behavior when
 /// [MultiColumnDayViewConfig.overlapStrategy] is null — provide a custom
@@ -27,6 +25,7 @@ List<ColumnEvent<T>> assignColumns<T extends Object>(
   List<DayEvent<T>> events, {
   DateTime? startOfDay,
   DateTime? endOfDay,
+  Duration defaultEventDuration = kDefaultEventDuration,
 }) {
   if (events.isEmpty) return [];
 
@@ -34,15 +33,15 @@ List<ColumnEvent<T>> assignColumns<T extends Object>(
   final sorted = [...events]..sort((a, b) {
       final cmp = a.start.compareTo(b.start);
       if (cmp != 0) return cmp;
-      return b.durationInMins.compareTo(a.durationInMins);
+      return b.durationInMinsOr(defaultEventDuration).compareTo(a.durationInMinsOr(defaultEventDuration));
     });
 
   // Filter to day range if provided
-  final filtered = (startOfDay != null && endOfDay != null) ? sorted.where((e) => !e.start.isBefore(startOfDay) && !e.start.isAfter(endOfDay)).toList() : sorted;
+  final filtered = (startOfDay != null && endOfDay != null) ? sorted.where((e) => e.overlapsRange(startOfDay, endOfDay, defaultEventDuration)).toList() : sorted;
 
   if (filtered.isEmpty) return [];
 
-  DateTime resolveEnd(DayEvent<T> e) => e.end ?? e.start.add(const Duration(minutes: _defaultDurationMinutes));
+  DateTime resolveEnd(DayEvent<T> e) => e.endOr(defaultEventDuration);
 
   // Phase 1: Greedy column assignment
   final List<DateTime> columnEnds = [];

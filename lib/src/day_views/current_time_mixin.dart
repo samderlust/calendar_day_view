@@ -8,13 +8,13 @@ import 'day_view_config.dart';
 /// Shared current-time handling for the time-grid views.
 ///
 /// Keeps [currentTime] fresh (ticking on each minute boundary while
-/// [DavViewConfig.showCurrentTimeLine] is on), and implements
-/// [DavViewConfig.scrollToCurrentTime]. Call [initCurrentTime] from
+/// [DayViewConfig.showCurrentTimeLine] is on), and implements
+/// [DayViewConfig.scrollToCurrentTime]. Call [initCurrentTime] from
 /// `initState`, [updateCurrentTime] from `didUpdateWidget` and
 /// [disposeCurrentTime] from `dispose`.
 mixin CurrentTimeMixin<W extends StatefulWidget> on State<W> {
   /// Config of the hosting view.
-  DavViewConfig get dayViewConfig;
+  DayViewConfig get dayViewConfig;
 
   /// Scroll controller supplied by the user for this view, if any.
   ScrollController? get userScrollController => dayViewConfig.controller;
@@ -30,7 +30,7 @@ mixin CurrentTimeMixin<W extends StatefulWidget> on State<W> {
   ScrollController? _internalScrollController;
 
   /// The scroll controller the view should use: the user's one, or an
-  /// internal one created when [DavViewConfig.scrollToCurrentTime] needs it.
+  /// internal one created when [DayViewConfig.scrollToCurrentTime] needs it.
   ScrollController? get effectiveScrollController => userScrollController ?? (dayViewConfig.scrollToCurrentTime ? _internalScrollController : null);
 
   /// Whether the current time line should be drawn right now.
@@ -47,7 +47,7 @@ mixin CurrentTimeMixin<W extends StatefulWidget> on State<W> {
     }
   }
 
-  void updateCurrentTime(DavViewConfig oldConfig) {
+  void updateCurrentTime(DayViewConfig oldConfig) {
     if (oldConfig.showCurrentTimeLine != dayViewConfig.showCurrentTimeLine) {
       currentTime = DateTime.now();
       _syncTimer();
