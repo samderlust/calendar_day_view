@@ -1,12 +1,4 @@
-## 7.0.0-beta.3
-
-- Allow `two_dimensional_scrollables` 0.4 and 0.5 (was `^0.3.3`); 0.3.3 and later 0.3.x still work.
-
-## 7.0.0-beta.2
-
-- README screenshots now load on pub.dev.
-
-## 7.0.0-beta.1
+## 7.0.0
 
 API cleanup, the long-requested category row span (#20), drag and drop, a multi-day view, day paging, locale/RTL support and accessibility. Most renames migrate automatically with `dart fix --apply`.
 
@@ -35,6 +27,7 @@ API cleanup, the long-requested category row span (#20), drag and drop, a multi-
 - add `TimeColumnPosition.start` / `end` and `DayViewDecoration.resolveTimeColumnPosition()`
 - tappable time rows and empty category cells are exposed to screen readers as labelled buttons
 - ship `lib/fix_data.yaml` so `dart fix` migrates the renames
+- allow `two_dimensional_scrollables` 0.4 and 0.5 (constraint is now `>=0.3.3 <0.6.0`)
 
 ### Bug fixes
 
