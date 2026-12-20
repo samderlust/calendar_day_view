@@ -66,5 +66,5 @@ class CategorizedDayEvent<T extends Object> extends DayEvent<T> {
   }
 
   @override
-  int get hashCode => categoryId.hashCode ^ super.hashCode;
+  int get hashCode => Object.hash(super.hashCode, categoryId);
 }

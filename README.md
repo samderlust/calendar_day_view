@@ -9,63 +9,38 @@
 
 A powerful and customizable Flutter library for displaying calendar events in day view format. Perfect for applications requiring detailed daily event visualization.
 
-## 🚨 Breaking Changes in v6.0.0
+## 🚨 Breaking Changes in v7.0.0
 
-### Migration from v5.x
+### Migration from v6.x
 
-**Renamed tap callbacks** — all tap callbacks are now consistently named `onTimeTap`:
+Run `dart fix --apply` first: it renames the configs and builder parameters for you.
 
-| View | Before (v5) | After (v6) |
-|------|-------------|------------|
-| `CalendarDayView.category()` | `onTileTap` | `onTimeTap` |
-| `CalendarDayView.categoryOverflow()` | `onTileTap` | `onTimeTap` |
-| `CalendarDayView.inRow()` | `onTap` | `onTimeTap` |
-| `CalendarDayView.overflow()` | `onTimeTap` | `onTimeTap` (no change) |
-| `CategoryDayView()` | `onTileTap` | `onTimeTap` |
-| `CategoryOverflowDayView()` | `onTileTap` | `onTimeTap` |
+`dart fix` cannot change a builder's parameters: in `category` and `categoryOverflow` item builders, add the `context` parameter at the front by hand.
 
-**Removed parameters:**
-- `controlBarBuilder` removed from `CalendarDayView.category()` and `CalendarDayView.categoryOverflow()`
-- `backgroundTimeTileBuilder` removed from `CalendarDayView.categoryOverflow()`
+| Before (v6) | After (v7) |
+|-------------|------------|
+| `DavViewConfig`, `CategoryDavViewConfig` | `DayViewConfig`, `CategoryDayViewConfig` |
+| `overflow(overflowItemBuilder:)` | `overflow(itemBuilder:)` |
+| `eventOnly(eventDayViewItemBuilder:)` | `eventOnly(itemBuilder:)` |
+| `category(eventBuilder: (constraints, category, time, event) => ...)` | `category(itemBuilder: (context, constraints, category, time, event) => ...)` |
+| `CategoryDayView(...)` and other view widgets | `CalendarDayView.category(...)` and the other factories |
 
-**Typedefs now exported** — all typedefs (e.g., `CategoryDayViewEventBuilder`, `DayViewItemBuilder`) are now accessible via the main `import 'package:calendar_day_view/calendar_day_view.dart'` import. No need to import `src/models/typedef.dart` directly.
+**Behavior changes:**
+- `time12` now defaults to `null`: time labels follow the app locale and the device 24-hour setting. Pass `time12: true` or `false` for the old fixed format.
+- The time column defaults to `TimeColumnPosition.start`, so it sits on the right in RTL apps. Use `TimeColumnPosition.left` to pin it left.
+- Events without an `end` use `config.defaultEventDuration` (30 minutes by default).
 
-**Styling moved to `DayViewDecoration`** — all visual customization is now grouped in a separate `DayViewDecoration` object, passed via `config.decoration`:
-
-```dart
-// Before (v5.x)
-OverFlowDayViewConfig(
-  currentDate: DateTime.now(),
-  timeColumnWidth: 70,
-  dividerColor: Colors.black,
-  currentTimeLineColor: Colors.red,
-  timeLabelBuilder: (ctx, t) => Text(...),
-)
-
-// After (v6.x)
-OverFlowDayViewConfig(
-  currentDate: DateTime.now(),
-  decoration: DayViewDecoration(
-    timeColumnWidth: 70,
-    dividerColor: Colors.black,
-    currentTimeLineColor: Colors.red,
-    timeLabel: (ctx, t) => Text(...),
-  ),
-)
-```
-
-Properties moved to `DayViewDecoration`: `timeColumnWidth`, `timeTextStyle`, `timeTextColor`, `dividerColor`, `currentTimeLineColor`, `timeLabel` (was `timeLabelBuilder`), `currentTimeLine` (was `currentTimeLineBuilder`), `rowBackground` (was `timeRowBackgroundBuilder`), `divider` (was `dividerBuilder`). The same decoration can be reused across multiple views for consistent branding.
-
-For new features, bug fixes and full release notes, see the [Changelog](CHANGELOG.md).
+See the [Changelog](CHANGELOG.md) for new features, such as `spanEventsAcrossRows` for category views, and for migration guides from older versions.
 
 ## 📱 Live Demo
 
-Check out the live demo at: [https://samderlust.github.io/calendardayview](https://samderlust.github.io/calendardayview)
+Check out the live demo at: [samderlust.github.io/calendar_day_view](https://samderlust.github.io/calendar_day_view/)
 
 ## ✨ Features
 
 ### View Types
 
+- **Multi-Day View** (new in 7.0): 3-day or week columns sharing one time column, with an all-day strip and drag across days
 - **Multi-Column Day View**: Google Calendar-style layout — overlapping events are placed side-by-side in columns with smart column reuse
 - **Category Overflow Day View**: Display events across multiple time slots within categorized columns
 - **Category Day View**: Organize events by categories (e.g., meeting rooms, resources)
@@ -84,6 +59,10 @@ Check out the live demo at: [https://samderlust.github.io/calendardayview](https
 - 🔄 Auto-scroll to current time on load
 - 📋 Show all events or first-only in category cells
 - 🏷️ Custom empty tile builder for category views
+- ✋ Drag to move and resize events, long-press drag to create (multi-column, multi-day)
+- 🗓️ All-day event strip, swipe between days (`DayPageView`), scroll to a time of day
+- 🌍 Locale-aware time labels and right-to-left layouts
+- ♿ Tappable rows and cells exposed to screen readers
 
 ## 📦 Installation
 
@@ -102,7 +81,7 @@ import 'package:calendar_day_view/calendar_day_view.dart';
 
 ## 🚀 Usage
 
-### Shared Decoration (v6.0+)
+### Shared Decoration
 
 All visual customization is done via `DayViewDecoration`, which can be reused across view types:
 
@@ -165,13 +144,55 @@ CalendarDayView.multiColumn(
 );
 ```
 
+### Multi-Day View, drag and drop, all-day events
+
+```dart
+CalendarDayView.multiDay<Meeting>(
+  numberOfDays: 7,
+  config: MultiColumnDayViewConfig(
+    currentDate: monday,
+    dragSnapMinutes: 15,
+  ),
+  events: events,
+  itemBuilder: (context, constraints, event, column, totalColumns) => EventTile(event, constraints),
+  // Long-press an event to move it (also to another day), drag its bottom edge to resize.
+  onEventChanged: (event, start, end) => setState(() => replace(event, event.copyWith(start: start, end: end))),
+  // Long-press empty space and drag to select a range.
+  onRangeSelected: (start, end) => createEvent(start, end),
+  allDayEvents: holidays,
+  allDayItemBuilder: (context, constraints, event) => AllDayBar(event),
+);
+```
+
+`CalendarDayView.multiColumn` takes the same `onEventChanged`, `onRangeSelected` and `allDayEvents` options for a single day.
+
+### Swipe between days, scroll to a time
+
+```dart
+final pages = DayPageController(initialDate: DateTime.now());
+final scroll = ScrollController();
+
+DayPageView(
+  controller: pages,
+  onDateChanged: (date) => setState(() => title = date),
+  dayBuilder: (context, date) => CalendarDayView.multiColumn(
+    config: MultiColumnDayViewConfig(currentDate: date, controller: scroll),
+    events: eventsOn(date),
+    itemBuilder: ...,
+  ),
+);
+
+pages.nextDay();
+scroll.animateToTime(config, const TimeOfDay(hour: 12, minute: 0));
+```
+
 ### Category Day View
 
 Perfect for displaying events across multiple categories (e.g., meeting rooms, resources).
 
 ```dart
 CalendarDayView.category(
-  config: CategoryDavViewConfig(
+  config: CategoryDayViewConfig(
     time12: true,
     allowHorizontalScroll: true,
     columnsPerPage: 2,
@@ -188,7 +209,7 @@ CalendarDayView.category(
   emptyTileBuilder: (constraints, category, time) {
     return Center(child: Text('Available'));
   },
-  eventBuilder: (constraints, category, _, event) => YourEventWidget(),
+  itemBuilder: (context, constraints, category, _, event) => YourEventWidget(),
 );
 ```
 
@@ -210,7 +231,7 @@ CalendarDayView.overflow(
   ),
   onTimeTap: (time) => handleTimeTap(time),
   events: UnmodifiableListView(events),
-  overflowItemBuilder: (context, constraints, itemIndex, event) => YourEventWidget(),
+  itemBuilder: (context, constraints, itemIndex, event) => YourEventWidget(),
 );
 ```
 
@@ -225,7 +246,7 @@ CalendarDayView.eventOnly(
     currentDate: DateTime.now(),
   ),
   events: events,
-  eventDayViewItemBuilder: (context, event) => YourEventWidget(),
+  itemBuilder: (context, event) => YourEventWidget(),
 );
 ```
 
@@ -254,23 +275,29 @@ CalendarDayView.inRow(
 
 ## 📸 Screenshots
 
-### Category Day View
+Captured from the [example app](example/lib/main.dart). Try it live at [samderlust.github.io/calendar_day_view](https://samderlust.github.io/calendar_day_view/).
 
-![Category Day View](https://raw.githubusercontent.com/samderlust/images/main/cagetorydayview.png)
+### Multi-Day View: drag and drop, all-day events, customizing panel
 
-### Overflow Day View
+![Multi-day week view](https://samderlust.github.io/calendar_day_view/screenshots/week.png)
 
-| Normal                                                                               | ListView                                                                                |
-| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| ![Overflow Normal](https://raw.githubusercontent.com/samderlust/images/main/of1.png) | ![Overflow ListView](https://raw.githubusercontent.com/samderlust/images/main/ofl2.png) |
+### On a phone: week, day (dark) and category views
 
-### Event Only Day View
+![Phone views](https://samderlust.github.io/calendar_day_view/screenshots/phones.png)
 
-![Event Only Day View](https://raw.githubusercontent.com/samderlust/images/main/eventdayview.png)
+### Day views
 
-### In Row Day View
+| Multi-Column Day View | Overflow Day View |
+| --- | --- |
+| ![Multi-column day view](https://samderlust.github.io/calendar_day_view/screenshots/day.png) | ![Overflow day view](https://samderlust.github.io/calendar_day_view/screenshots/overflow.png) |
 
-![In Row Day View](https://raw.githubusercontent.com/samderlust/images/main/inrowdayview.png)
+| Category Day View | In Row Day View |
+| --- | --- |
+| ![Category day view](https://samderlust.github.io/calendar_day_view/screenshots/rooms.png) | ![In row day view](https://samderlust.github.io/calendar_day_view/screenshots/in_row.png) |
+
+| Event Only Day View | Dark theme |
+| --- | --- |
+| ![Event only day view](https://samderlust.github.io/calendar_day_view/screenshots/agenda.png) | ![Dark week view](https://samderlust.github.io/calendar_day_view/screenshots/week_dark.png) |
 
 ## 🤝 Contributing
 

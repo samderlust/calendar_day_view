@@ -1,30 +1,35 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:example/demo/settings_panel.dart';
+import 'package:example/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:example/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  Future<void> visitEveryTab(WidgetTester tester, Size size) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(const DemoApp());
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    for (final tab in DemoTab.values) {
+      final icon = find.byIcon(tab.icon);
+      await tester.tap(icon.evaluate().isEmpty ? find.byIcon(tab.selectedIcon).first : icon.first);
+      await tester.pumpAndSettle();
+      expect(find.text('CalendarDayView.${tab.factory}()'), findsOneWidget, reason: tab.label);
+      expect(tester.takeException(), isNull, reason: tab.label);
+    }
+  }
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('every view renders on a wide screen with the settings panel', (tester) async {
+    await visitEveryTab(tester, const Size(1400, 900));
+    expect(find.text('Customize'), findsOneWidget);
+  });
+
+  testWidgets('every view renders on a phone', (tester) async {
+    await visitEveryTab(tester, const Size(400, 860));
+    await tester.tap(find.byTooltip('Customize'));
+    await tester.pumpAndSettle();
+    expect(find.text('Customize'), findsOneWidget);
   });
 }

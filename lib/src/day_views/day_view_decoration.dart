@@ -5,7 +5,7 @@ import '../models/typedef.dart';
 /// Visual decoration for a day view.
 ///
 /// Groups all styling and builder callbacks that control how the view looks,
-/// keeping [DavViewConfig] focused on behavior (time range, scroll, etc.).
+/// keeping [DayViewConfig] focused on behavior (time range, scroll, etc.).
 ///
 /// A single decoration can be reused across different day view types (overflow,
 /// multi-column, in-row, event-only), making it easy to define branded themes.
@@ -38,6 +38,9 @@ class DayViewDecoration {
   /// Custom current time line widget
   ///
   /// If null, the default red line with circle is used.
+  ///
+  /// In the multi-day view the line is placed in today's column: `top` is
+  /// relative to the grid and `width` is that column's width.
   final CurrentTimeLineBuilder? currentTimeLine;
 
   /// Custom background per time row
@@ -61,7 +64,7 @@ class DayViewDecoration {
 
   const DayViewDecoration({
     this.timeColumnWidth = 70,
-    this.timeColumnPosition = TimeColumnPosition.left,
+    this.timeColumnPosition = TimeColumnPosition.start,
     this.timeTextStyle,
     this.timeTextColor,
     this.dividerColor,
@@ -77,6 +80,14 @@ class DayViewDecoration {
   /// Text style used by the default time label: [timeTextStyle], or a style
   /// built from [timeTextColor] when no style is given.
   TextStyle? get effectiveTimeTextStyle => timeTextStyle ?? (timeTextColor == null ? null : TextStyle(color: timeTextColor));
+
+  /// Physical side of the time column for [direction]: [TimeColumnPosition.left],
+  /// [TimeColumnPosition.right] or [TimeColumnPosition.none].
+  TimeColumnPosition resolveTimeColumnPosition(TextDirection direction) => switch (timeColumnPosition) {
+        TimeColumnPosition.start => direction == TextDirection.ltr ? TimeColumnPosition.left : TimeColumnPosition.right,
+        TimeColumnPosition.end => direction == TextDirection.ltr ? TimeColumnPosition.right : TimeColumnPosition.left,
+        final position => position,
+      };
 
   /// Effective time column width — 0 when [timeColumnPosition] is [TimeColumnPosition.none]
   double get effectiveTimeColumnWidth => timeColumnPosition == TimeColumnPosition.none ? 0 : timeColumnWidth;

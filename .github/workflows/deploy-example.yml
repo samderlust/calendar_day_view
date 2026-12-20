@@ -1,0 +1,56 @@
+name: Deploy example to GitHub Pages
+
+on:
+  push:
+    branches: [main, "release/**"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push replaces a queued one.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build web example
+        working-directory: example
+        # Served from https://<owner>.github.io/<repo>/ by default. With a custom
+        # domain (e.g. calendar.ngsang.app), set the repository variable
+        # PAGES_BASE_HREF to "/".
+        run: |
+          flutter pub get
+          flutter build web --release --base-href "${{ vars.PAGES_BASE_HREF || format('/{0}/', github.event.repository.name) }}"
+
+      - name: Add README screenshots
+        run: cp -r screenshots example/build/web/screenshots
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: example/build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

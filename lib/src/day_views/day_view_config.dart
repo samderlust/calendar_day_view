@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../extensions/date_time_extension.dart';
+import '../models/day_event.dart';
 import '../models/typedef.dart';
 import '../utils/date_time_utils.dart';
 import 'day_view_decoration.dart';
 
 /// Base configuration shared by all calendar day views.
 ///
-/// Subclasses add view-specific options: [CategoryDavViewConfig],
+/// Subclasses add view-specific options: [CategoryDayViewConfig],
 /// [OverFlowDayViewConfig], [EventDayViewConfig], [InRowDayViewConfig],
 /// [MultiColumnDayViewConfig].
 ///
 /// Visual customization (time label, divider, row background, current time
 /// line, header, footer, etc.) is grouped in [decoration] so it can be
 /// reused across view types.
-abstract class DavViewConfig {
+abstract class DayViewConfig {
   /// The date that this day view is presenting.
   ///
   /// Only the date portion is used — [startOfDay] and [endOfDay] are
@@ -32,8 +33,12 @@ abstract class DavViewConfig {
   /// The row height is `heightPerMin * timeGap`.
   final int timeGap;
 
-  /// Whether time labels are formatted in 12-hour mode. Defaults to true.
-  final bool time12;
+  /// Whether time labels use 12-hour (`07:00 AM`) or 24-hour (`07:00`) text.
+  ///
+  /// Defaults to null: labels follow the app locale and the device's 24-hour
+  /// setting ([MaterialLocalizations.formatTimeOfDay] and
+  /// [MediaQueryData.alwaysUse24HourFormat]).
+  final bool? time12;
 
   /// Vertical pixels rendered per minute.
   ///
@@ -64,6 +69,9 @@ abstract class DavViewConfig {
   /// boundary, or allowed to render their full length past it.
   final bool cropBottomEvents;
 
+  /// How long an event with a null [DayEvent.end] is drawn. Defaults to 30 minutes.
+  final Duration defaultEventDuration;
+
   /// All visual styling and builder callbacks for the view.
   ///
   /// A single [DayViewDecoration] can be shared across multiple views to
@@ -71,12 +79,12 @@ abstract class DavViewConfig {
   final DayViewDecoration decoration;
 
   /// Creates a base day view config.
-  const DavViewConfig({
+  const DayViewConfig({
     this.startOfDay = const TimeOfDay(hour: 7, minute: 0),
     this.endOfDay = const TimeOfDay(hour: 18, minute: 59),
     required this.currentDate,
     this.timeGap = 60,
-    this.time12 = true,
+    this.time12,
     this.heightPerMin = 1,
     this.showCurrentTimeLine = true,
     this.primary,
@@ -84,6 +92,7 @@ abstract class DavViewConfig {
     this.controller,
     this.scrollToCurrentTime = false,
     this.cropBottomEvents = false,
+    this.defaultEventDuration = kDefaultEventDuration,
     this.decoration = const DayViewDecoration(),
   });
 
@@ -117,7 +126,7 @@ abstract class DavViewConfig {
 /// the time label settings, [DayViewDecoration.dividerColor],
 /// [DayViewDecoration.currentTimeLine], [DayViewDecoration.currentTimeLineColor]
 /// and the header/footer builders.
-final class CategoryDavViewConfig extends DavViewConfig {
+final class CategoryDayViewConfig extends DayViewConfig {
   /// Decoration applied to the header row (the row showing category names).
   final BoxDecoration? headerDecoration;
 
@@ -163,8 +172,14 @@ final class CategoryDavViewConfig extends DavViewConfig {
   /// is shown. Applies to both [CategoryDayView] and [CategoryOverflowDayView].
   final bool showAllEventsInCell;
 
-  /// Creates a [CategoryDavViewConfig].
-  const CategoryDavViewConfig({
+  /// When true, [CategoryDayView] stretches an event over every row it lasts
+  /// into, stopping before the next row that has its own events in that
+  /// category. Has no effect on [CategoryOverflowDayView], which already
+  /// draws events at minute precision. Defaults to false.
+  final bool spanEventsAcrossRows;
+
+  /// Creates a [CategoryDayViewConfig].
+  const CategoryDayViewConfig({
     this.headerDecoration,
     this.logo,
     this.evenRowColor,
@@ -175,6 +190,7 @@ final class CategoryDavViewConfig extends DavViewConfig {
     this.columnsPerPage = 3,
     this.freezeCategoryTitleRow = true,
     this.showAllEventsInCell = false,
+    this.spanEventsAcrossRows = false,
     required super.currentDate,
     super.startOfDay,
     super.endOfDay,
@@ -184,6 +200,7 @@ final class CategoryDavViewConfig extends DavViewConfig {
     super.showCurrentTimeLine,
     super.physics,
     super.scrollToCurrentTime,
+    super.defaultEventDuration,
     super.decoration,
     this.categoryTitleTextStyle,
   });
@@ -194,7 +211,7 @@ final class CategoryDavViewConfig extends DavViewConfig {
 /// The overflow view groups overlapping events into rows. Row contents
 /// can be rendered as a horizontal [ListView] (via [renderRowAsListView])
 /// or as fixed-width columns.
-final class OverFlowDayViewConfig extends DavViewConfig {
+final class OverFlowDayViewConfig extends DayViewConfig {
   /// Render each overflow row as a horizontal [ListView] rather than as a
   /// set of fixed-width columns.
   final bool renderRowAsListView;
@@ -222,6 +239,7 @@ final class OverFlowDayViewConfig extends DavViewConfig {
     super.controller,
     super.scrollToCurrentTime,
     super.cropBottomEvents,
+    super.defaultEventDuration,
     super.decoration,
     this.renderRowAsListView = false,
     this.showMoreOnRowButton = false,
@@ -233,7 +251,7 @@ final class OverFlowDayViewConfig extends DavViewConfig {
 ///
 /// The event-only view lists events chronologically without a fixed time
 /// grid. Only time rows that have at least one event are displayed.
-final class EventDayViewConfig extends DavViewConfig {
+final class EventDayViewConfig extends DayViewConfig {
   /// Padding around each event row.
   final EdgeInsetsGeometry? rowPadding;
 
@@ -296,7 +314,7 @@ final class InRowDayViewConfig extends EventDayViewConfig {
 ///
 /// The `<T>` type parameter matches the event's [DayEvent] value type and
 /// is required because [overlapStrategy] returns typed [ColumnEvent]s.
-final class MultiColumnDayViewConfig<T extends Object> extends DavViewConfig {
+final class MultiColumnDayViewConfig<T extends Object> extends DayViewConfig {
   /// Custom overlap layout strategy.
   ///
   /// When null (default), the built-in greedy interval graph coloring
@@ -304,6 +322,13 @@ final class MultiColumnDayViewConfig<T extends Object> extends DavViewConfig {
   /// alternative layout — for example, stacking all overlapping events
   /// into a single column, or using different tie-breaking rules.
   final OverlapStrategy<T>? overlapStrategy;
+
+  /// Step, in minutes, that dragged, resized and drawn events snap to.
+  /// Defaults to 15. Used when `onEventChanged` or `onRangeSelected` is set.
+  final int dragSnapMinutes;
+
+  /// Height of one lane in the all-day strip. Defaults to 28.
+  final double allDayRowHeight;
 
   /// Creates a [MultiColumnDayViewConfig].
   const MultiColumnDayViewConfig({
@@ -319,7 +344,18 @@ final class MultiColumnDayViewConfig<T extends Object> extends DavViewConfig {
     super.controller,
     super.scrollToCurrentTime,
     super.cropBottomEvents,
+    super.defaultEventDuration,
     super.decoration,
     this.overlapStrategy,
+    this.dragSnapMinutes = 15,
+    this.allDayRowHeight = 28,
   });
 }
+
+/// Old name of [DayViewConfig].
+@Deprecated('Renamed to DayViewConfig. Run `dart fix --apply` to migrate. Will be removed in 8.0.0.')
+typedef DavViewConfig = DayViewConfig;
+
+/// Old name of [CategoryDayViewConfig].
+@Deprecated('Renamed to CategoryDayViewConfig. Run `dart fix --apply` to migrate. Will be removed in 8.0.0.')
+typedef CategoryDavViewConfig = CategoryDayViewConfig;

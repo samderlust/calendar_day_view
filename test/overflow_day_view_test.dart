@@ -1,4 +1,5 @@
 import 'package:calendar_day_view/calendar_day_view.dart';
+import 'package:calendar_day_view/src/day_views/overflow/overflow_calendar_day_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,7 +27,7 @@ void main() {
             heightPerMin: 1,
           ),
           events: events,
-          overflowItemBuilder: (context, constraints, itemIndex, event) {
+          itemBuilder: (context, constraints, itemIndex, event) {
             return Container(
               constraints: constraints,
               color: Colors.blue,
@@ -52,7 +53,7 @@ void main() {
             heightPerMin: 1,
           ),
           events: events,
-          overflowItemBuilder: (context, constraints, itemIndex, event) {
+          itemBuilder: (context, constraints, itemIndex, event) {
             return Container(
               constraints: constraints,
               color: Colors.blue,

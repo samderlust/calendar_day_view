@@ -1,4 +1,6 @@
 import 'package:calendar_day_view/calendar_day_view.dart';
+import 'package:calendar_day_view/src/day_views/category/category_2d_day_view.dart';
+import 'package:calendar_day_view/src/day_views/in_row_calendar_day_view.dart';
 import 'package:calendar_day_view/src/extensions/date_time_extension.dart';
 import 'package:calendar_day_view/src/utils/events_utils.dart';
 import 'package:calendar_day_view/src/widgets/current_time_line_widget.dart';
@@ -33,13 +35,13 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: CalendarDayView.categoryOverflow<String>(
-          config: CategoryDavViewConfig(currentDate: d, timeGap: 30, heightPerMin: 1, showAllEventsInCell: true, startOfDay: const TimeOfDay(hour: 7, minute: 0)),
-          categories: [EventCategory(id: 'c', name: 'C')],
+          config: CategoryDayViewConfig(currentDate: d, timeGap: 30, heightPerMin: 1, showAllEventsInCell: true, startOfDay: const TimeOfDay(hour: 7, minute: 0)),
+          categories: [const EventCategory(id: 'c', name: 'C')],
           events: [
             CategorizedDayEvent(categoryId: 'c', value: 'E1', start: at(10, 45), end: at(11, 0)),
             CategorizedDayEvent(categoryId: 'c', value: 'E2', start: at(10, 50), end: at(11, 0)),
           ],
-          eventBuilder: (constraints, category, time, event) => Text(event.value),
+          itemBuilder: (context, constraints, category, time, event) => Text(event.value),
         ),
       ),
     ));
@@ -72,7 +74,7 @@ void main() {
       home: CalendarDayView.overflow<String>(
         config: OverFlowDayViewConfig(currentDate: d, renderRowAsListView: true, showMoreOnRowButton: true, moreOnRowButton: const Text('MORE')),
         events: [DayEvent(value: 'a', start: at(9), end: at(10))],
-        overflowItemBuilder: (c, cons, i, e) => SizedBox(width: 50, child: Text(e.value)),
+        itemBuilder: (c, cons, i, e) => SizedBox(width: 50, child: Text(e.value)),
       ),
     ));
     expect(find.text('MORE'), findsOneWidget);
@@ -102,10 +104,10 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: CalendarDayView.category<String>(
-          config: CategoryDavViewConfig(currentDate: d),
+          config: CategoryDayViewConfig(currentDate: d),
           categories: [for (var i = 1; i <= 5; i++) EventCategory(id: '$i', name: 'Cat $i')],
           events: const [],
-          eventBuilder: (constraints, category, time, event) => const SizedBox(),
+          itemBuilder: (context, constraints, category, time, event) => const SizedBox(),
         ),
       ),
     ));
@@ -117,12 +119,12 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: CalendarDayView.category<String>(
-          config: CategoryDavViewConfig(currentDate: d),
-          categories: [EventCategory(id: '1', name: 'Cat 1')],
+          config: CategoryDayViewConfig(currentDate: d),
+          categories: [const EventCategory(id: '1', name: 'Cat 1')],
           events: const [],
           onTimeTap: (c, t) => tapped = true,
           emptyTileBuilder: (constraints, category, time) => const Text('free'),
-          eventBuilder: (constraints, category, time, event) => const SizedBox(),
+          itemBuilder: (context, constraints, category, time, event) => const SizedBox(),
         ),
       ),
     ));
@@ -207,7 +209,7 @@ void main() {
           DayEvent(value: 'today', start: at(9)),
           DayEvent(value: 'tomorrow', start: DateTime(2024, 1, 2, 9)),
         ],
-        eventDayViewItemBuilder: (c, i, e) => Text(e.value),
+        itemBuilder: (c, i, e) => Text(e.value),
       ),
     ));
     final y1 = tester.getTopLeft(find.text('today')).dy;

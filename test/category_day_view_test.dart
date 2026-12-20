@@ -1,17 +1,18 @@
 import 'package:calendar_day_view/calendar_day_view.dart';
+import 'package:calendar_day_view/src/day_views/category/category_2d_day_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('CategoryDayView Tests', () {
-    late CategoryDavViewConfig config;
+    late CategoryDayViewConfig config;
     late List<EventCategory> categories;
     late List<CategorizedDayEvent<String>> events;
     late CategoryDayViewEventBuilder<String> eventBuilder;
     late CategoryDayViewController controller;
 
     setUp(() {
-      config = CategoryDavViewConfig(
+      config = CategoryDayViewConfig(
         currentDate: DateTime(2024, 1, 1),
         time12: true,
         allowHorizontalScroll: true,
@@ -21,11 +22,11 @@ void main() {
       );
 
       categories = [
-        EventCategory(id: '1', name: 'Category 1'),
-        EventCategory(id: '2', name: 'Category 2'),
-        EventCategory(id: '3', name: 'Category 3'),
-        EventCategory(id: '4', name: 'Category 4'),
-        EventCategory(id: '5', name: 'Category 5'),
+        const EventCategory(id: '1', name: 'Category 1'),
+        const EventCategory(id: '2', name: 'Category 2'),
+        const EventCategory(id: '3', name: 'Category 3'),
+        const EventCategory(id: '4', name: 'Category 4'),
+        const EventCategory(id: '5', name: 'Category 5'),
       ];
 
       events = [
@@ -43,7 +44,7 @@ void main() {
         ),
       ];
 
-      eventBuilder = (constraints, category, time, event) {
+      eventBuilder = (context, constraints, category, time, event) {
         return Container(
           color: Colors.blue,
           child: Center(

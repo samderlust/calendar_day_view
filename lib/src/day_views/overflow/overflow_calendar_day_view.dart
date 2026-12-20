@@ -18,10 +18,10 @@ class OverFlowCalendarDayView<T extends Object> extends StatefulWidget implement
   const OverFlowCalendarDayView({
     super.key,
     required this.events,
-    this.overflowItemBuilder,
+    required this.overflowItemBuilder,
     this.onTimeTap,
     required this.config,
-  }) : assert(overflowItemBuilder != null, 'overflowItemBuilder is required to render events');
+  });
 
   final OverFlowDayViewConfig config;
 
@@ -29,7 +29,7 @@ class OverFlowCalendarDayView<T extends Object> extends StatefulWidget implement
   final List<DayEvent<T>> events;
 
   /// builder for single event. Required in practice.
-  final DayViewItemBuilder<T>? overflowItemBuilder;
+  final DayViewItemBuilder<T> overflowItemBuilder;
 
   /// allow user to tap on Day view
   final OnTimeTap? onTimeTap;
@@ -42,7 +42,7 @@ class _OverFlowCalendarDayViewState<T extends Object> extends State<OverFlowCale
   List<OverflowEventsRow<T>> _overflowEvents = [];
 
   @override
-  DavViewConfig get dayViewConfig => widget.config;
+  DayViewConfig get dayViewConfig => widget.config;
 
   @override
   void initState() {
@@ -57,6 +57,7 @@ class _OverFlowCalendarDayViewState<T extends Object> extends State<OverFlowCale
       startOfDay: widget.config.timeStart,
       endOfDay: widget.config.timeEnd,
       cropBottomEvents: widget.config.cropBottomEvents,
+      defaultEventDuration: widget.config.defaultEventDuration,
     );
   }
 
@@ -88,7 +89,7 @@ class _OverFlowCalendarDayViewState<T extends Object> extends State<OverFlowCale
               final viewWidth = constraints.maxWidth;
               final effectiveTimeColumnWidth = decoration.effectiveTimeColumnWidth;
               final eventColumnWidth = viewWidth - effectiveTimeColumnWidth;
-              final eventColumnLeft = decoration.timeColumnPosition == TimeColumnPosition.left ? effectiveTimeColumnWidth : 0.0;
+              final eventColumnLeft = decoration.resolveTimeColumnPosition(Directionality.of(context)) == TimeColumnPosition.left ? effectiveTimeColumnWidth : 0.0;
 
               return SingleChildScrollView(
                 primary: widget.config.primary,
@@ -117,11 +118,12 @@ class _OverFlowCalendarDayViewState<T extends Object> extends State<OverFlowCale
                         child: widget.config.renderRowAsListView
                             ? OverFlowListViewRowView(
                                 overflowEvents: _overflowEvents,
-                                overflowItemBuilder: widget.overflowItemBuilder!,
+                                overflowItemBuilder: widget.overflowItemBuilder,
                                 heightUnit: widget.config.heightPerMin,
                                 eventColumnWith: eventColumnWidth,
                                 showMoreOnRowButton: widget.config.showMoreOnRowButton,
                                 moreOnRowButton: widget.config.moreOnRowButton,
+                                defaultEventDuration: widget.config.defaultEventDuration,
                                 cropBottomEvents: widget.config.cropBottomEvents,
                                 timeStart: widget.config.timeStart,
                                 totalHeight: totalHeight,
@@ -133,7 +135,8 @@ class _OverFlowCalendarDayViewState<T extends Object> extends State<OverFlowCale
                                 timeTitleColumnWidth: eventColumnLeft,
                                 timeStart: widget.config.timeStart,
                                 overflowEvents: _overflowEvents,
-                                overflowItemBuilder: widget.overflowItemBuilder!,
+                                overflowItemBuilder: widget.overflowItemBuilder,
+                                defaultEventDuration: widget.config.defaultEventDuration,
                                 cropBottomEvents: widget.config.cropBottomEvents,
                                 timeEnd: widget.config.timeEnd,
                               ),
@@ -157,29 +160,4 @@ class _OverFlowCalendarDayViewState<T extends Object> extends State<OverFlowCale
       ),
     );
   }
-}
-
-/// Background time row of [OverFlowCalendarDayView].
-@Deprecated('Internal widget. Will be removed in 7.0.0. Use DayViewDecoration to customize rows.')
-class OverflowTimeRowWidget extends StatelessWidget {
-  @Deprecated('Internal widget. Will be removed in 7.0.0. Use DayViewDecoration to customize rows.')
-  const OverflowTimeRowWidget({
-    super.key,
-    required this.time,
-    required this.viewWidth,
-    required this.config,
-    required this.onTimeTap,
-    this.timeLabelBuilder,
-  });
-
-  final DateTime time;
-  final double viewWidth;
-  final OverFlowDayViewConfig config;
-  final OnTimeTap? onTimeTap;
-
-  /// Ignored — use [DayViewDecoration.timeLabel].
-  final TimeLabelBuilder? timeLabelBuilder;
-
-  @override
-  Widget build(BuildContext context) => TimeGridRow(time: time, viewWidth: viewWidth, config: config, onTimeTap: onTimeTap);
 }

@@ -9,8 +9,8 @@ import '../widgets/time_row_parts.dart';
 /// this day view doesn't display with a fixed time gap
 /// it listed and sorted by the time that the events start
 ///
-/// [DavViewConfig.startOfDay], [DavViewConfig.endOfDay],
-/// [DavViewConfig.showCurrentTimeLine] and [DavViewConfig.scrollToCurrentTime]
+/// [DayViewConfig.startOfDay], [DayViewConfig.endOfDay],
+/// [DayViewConfig.showCurrentTimeLine] and [DayViewConfig.scrollToCurrentTime]
 /// have no effect on this view.
 class EventCalendarDayView<T extends Object> extends StatefulWidget implements CalendarDayView<T> {
   const EventCalendarDayView({
@@ -79,6 +79,7 @@ class _EventCalendarDayViewState<T extends Object> extends State<EventCalendarDa
                 children: [
                   buildTimeRowDivider(context, widget.config, time, thickness: 1),
                   Row(
+                    textDirection: TextDirection.ltr,
                     mainAxisSize: MainAxisSize.max,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: _buildRowChildren(context, time, events),
@@ -135,15 +136,12 @@ class _EventCalendarDayViewState<T extends Object> extends State<EventCalendarDa
   }
 
   List<Widget> _buildRowChildren(BuildContext context, DateTime time, Iterable<DayEvent<T>> events) {
-    final position = widget.config.decoration.timeColumnPosition;
     final eventsArea = _buildEventsArea(events);
-    switch (position) {
-      case TimeColumnPosition.left:
-        return [_buildTimeLabel(context, time), eventsArea];
-      case TimeColumnPosition.right:
-        return [eventsArea, _buildTimeLabel(context, time)];
-      case TimeColumnPosition.none:
-        return [eventsArea];
-    }
+    // Children are in physical order; the Row is laid out left to right.
+    return switch (widget.config.decoration.resolveTimeColumnPosition(Directionality.of(context))) {
+      TimeColumnPosition.left => [_buildTimeLabel(context, time), eventsArea],
+      TimeColumnPosition.right => [eventsArea, _buildTimeLabel(context, time)],
+      _ => [eventsArea],
+    };
   }
 }

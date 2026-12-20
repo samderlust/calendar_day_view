@@ -19,7 +19,7 @@ class EventCategory {
   final String name;
 
   /// Creates a category with the given [id] and [name].
-  EventCategory({
+  const EventCategory({
     required this.id,
     required this.name,
   });
